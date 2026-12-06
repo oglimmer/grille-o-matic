@@ -12,12 +12,14 @@ import { loadContent } from './sim/content';
 import { World } from './sim/world';
 import { createPanels } from './ui/panels';
 import { createRadial } from './ui/radial';
-import { createTutorial, tutorialDone } from './ui/tutorial';
+import { showMenu } from './ui/menu';
+import { loadSettings, QUALITY, settingsForm, type Settings } from './ui/settings';
+import { createTutorial } from './ui/tutorial';
 
 const params = new URLSearchParams(location.search);
-// ?day=N picks a day (0 = tutorial). Without it: the tutorial until it was finished once.
+// ?day=N picks a day (0 = tutorial). Without it: the main menu, over day 1 in the background.
 const asked = params.get('day');
-const day = asked !== null ? Math.max(0, Math.floor(Number(asked)) || 0) : tutorialDone() ? 1 : 0;
+const day = asked !== null ? Math.max(0, Math.floor(Number(asked)) || 0) : 1;
 const world = new World(loadContent(), day, Date.now() % 2 ** 31);
 
 const view = createScene(document.body);
@@ -31,6 +33,16 @@ const audio = createAudio(world.db);
 const cam = createCameraRig(view.camera, stations.occluders, view.renderer.domElement);
 const panels = createPanels(world);
 const radial = createRadial(world, (msg) => panels.toast(msg, 'bad'));
+
+let settings = loadSettings();
+const applySettings = (s: Settings) => {
+  settings = s;
+  audio.setVolume(s.volume);
+  cam.setSpeed(s.camSpeed);
+  fx.setDensity(QUALITY[s.quality].fx);
+  view.renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY[s.quality].pixelRatio));
+};
+applySettings(settings);
 
 // Free mode: click the floor to drive there, move the camera with the mouse. F or the button toggles.
 const toggleFree = () => {
@@ -54,20 +66,24 @@ window.addEventListener('keydown', (e) => {
 
 const tutorial = day === 0 ? createTutorial(stations.highlight) : null;
 let started = false;
-panels.intro(() => (started = true));
+if (asked === null) showMenu(settings, applySettings);
+else panels.intro(() => (started = true));
 // Esc / P: pause. The overlay is a plain card; any of the two keys or a click on it resumes.
 let paused = false;
 const pauseCard = document.createElement('div');
 pauseCard.id = 'summary';
 pauseCard.innerHTML =
-  '<div class="card"><h2>Paused</h2><p>Press Esc or P, or click, to go on</p></div>';
+  '<div class="card"><h2>Paused</h2><p>Press Esc or P, or click outside this box, to go on</p><p><a href="./">Main menu</a></p></div>';
 const togglePause = () => {
   if (!started || world.state.ended) return;
   paused = !paused;
-  if (paused) document.body.append(pauseCard);
-  else pauseCard.remove();
+  if (paused) {
+    pauseCard.querySelector('.settings')?.remove();
+    pauseCard.querySelector('.card')!.append(settingsForm(settings, applySettings));
+    document.body.append(pauseCard);
+  } else pauseCard.remove();
 };
-pauseCard.addEventListener('click', togglePause);
+pauseCard.addEventListener('click', (e) => e.target === pauseCard && togglePause());
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
 });

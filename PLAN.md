@@ -224,12 +224,14 @@ Initial menu: burger, fries, hot dog, pizza (oven), soup (pot), soda (coke/sprit
   - Intro card (`panels.intro`) pauses the sim until Start / Enter / Space; it names the dishes new today.
 - [x] Difficulty curve from `difficulty.json` (more guests, bigger orders, less patience, new dishes unlocked)
   - Already in `data/difficulty.json` + `data/menu.json` since M1 (days 1–4; later days reuse day 4). Tuning waits for playtests.
-- [ ] Main menu, pause, settings (volume, camera sensitivity, quality preset)
-  - Pause done (Esc / P; Esc first closes an open station menu). Main menu and settings still open.
+- [x] Main menu, pause, settings (volume, camera sensitivity, quality preset)
+  - Menu when the address has no `?day` (`ui/menu.ts`); pause with Esc / P (Esc first closes an open station menu); settings in menu and pause card (`ui/settings.ts`, saved in localStorage).
 - [x] Tutorial day: guided first burger
   - Day 0 (`?day=0`; the default until finished once, flag `kr.tutorialDone` in localStorage): one guest, burger + ketchup. `ui/tutorial.ts` shows one step at a time from the game state and makes the station label glow; a burnt patty gets its own step. `tests/tutorial.test.ts` plays it through.
-- [ ] Quality presets (shadows, FX density, pixel ratio)
-- [ ] Persist the best scores in localStorage (wrapped in try/catch)
+- [x] Quality presets (shadows, FX density, pixel ratio)
+  - low / medium / high: pixel ratio 1 / 1.5 / 2, particles 35 / 70 / 100 %. The game has no shadows yet, so there is nothing to switch.
+- [x] Persist the best scores in localStorage (wrapped in try/catch)
+  - `kr.best` per day; the summary says "New best!"; the menu shows each day's best and unlocks the next day.
 - [ ] Deploy: static build in a container image → K3s (ingress + TLS)
 - **Accept:** a new player gets through the tutorial and day 1 without help; Lighthouse performance score of 80 or more on desktop
 

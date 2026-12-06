@@ -34,6 +34,10 @@ export function createCameraRig(
     toggleOverview() {
       overview = !overview;
     },
+    /** Free-camera turn / zoom / pan speed (settings). */
+    setSpeed(k: number) {
+      controls.rotateSpeed = controls.zoomSpeed = controls.panSpeed = k;
+    },
     get free() {
       return controls.enabled;
     },

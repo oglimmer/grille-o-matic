@@ -11,12 +11,13 @@ export function createAudio(db: Db) {
   let sizzle: GainNode;
   let fryer: GainNode;
   let muted = false;
+  let volume = 0.5;
 
   function start() {
     if (ctx) return;
     ctx = new AudioContext();
     master = ctx.createGain();
-    master.gain.value = 0.5;
+    master.gain.value = muted ? 0 : volume;
     master.connect(ctx.destination);
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noise.getChannelData(0);
@@ -29,7 +30,7 @@ export function createAudio(db: Db) {
     start();
     if (e.key !== 'm' && e.key !== 'M') return;
     muted = !muted;
-    master.gain.value = muted ? 0 : 0.5;
+    master.gain.value = muted ? 0 : volume;
   });
 
   /** Filtered noise that plays forever; its gain node is turned up while a station needs it. */
@@ -98,6 +99,11 @@ export function createAudio(db: Db) {
   let nextChop = 0;
 
   return {
+    /** 0..1, from the settings. */
+    setVolume(v: number) {
+      volume = v;
+      if (ctx) master.gain.value = muted ? 0 : volume;
+    },
     onEvent(e: SimEvent) {
       if (e.type === 'orderPlaced') sounds.bell();
       else if (e.type === 'itemStateChanged')

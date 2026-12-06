@@ -3,6 +3,7 @@ import { stationTitle } from '../render/stationViews';
 import { itemLabel, nameOf, visualOf } from '../sim/items';
 import type { ItemInst, SimEvent } from '../sim/state';
 import { atCounter } from '../sim/guests';
+import { recordScore } from './settings';
 import type { World } from '../sim/world';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -104,10 +105,11 @@ export function createPanels(world: World) {
     const s = world.state;
     const el = document.createElement('div');
     el.id = 'summary';
+    const best = recordScore(world.day.day, s.score);
     el.innerHTML = `<div class="card"><h2>Day ${world.day.day} done</h2>
-      <p class="big">Score ${s.score}</p>
+      <p class="big">Score ${s.score}${best ? ' <span class="new">New best!</span>' : ''}</p>
       <p>Served ${s.stats.served} · Tips ${s.stats.tips} · Lost ${s.stats.lost} · Burnt ${s.stats.burnt} · Wasted ${s.stats.wasted}</p>
-      <p><a href="?day=${world.day.day}">Play again</a> <a href="?day=${world.day.day + 1}">Next day</a></p></div>`;
+      <p><a href="?day=${world.day.day}">Play again</a> <a href="?day=${world.day.day + 1}">Next day</a> <a href="./">Menu</a></p></div>`;
     document.body.append(el);
   }
 
