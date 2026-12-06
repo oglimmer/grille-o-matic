@@ -1,6 +1,7 @@
 import type { Content } from './content';
 import { stepGuests, type Rng } from './guests';
 import { itemLabel, makeDb, nameOf, type Db } from './items';
+import { clampToFloor } from './pathing';
 import { applyAction, stepRobot } from './robot';
 import type { Command, SimEvent, State } from './state';
 import { stepStations } from './stations';
@@ -107,6 +108,19 @@ export class World {
     if (this.queueFull()) return 'command queue is full';
     this.state.robot.queue.push(cmd);
     return null;
+  }
+
+  /**
+   * Free mode: drive to a floor point now. Replaces queued and running drives (not station work),
+   * so clicking again changes the target instead of filling the queue.
+   */
+  goto(x: number, z: number): string | null {
+    const r = this.state.robot;
+    r.queue = r.queue.filter((c) => c.action !== 'goto');
+    const to = clampToFloor(x, z);
+    const cmd: Command = { action: 'goto', station: '', to, label: 'Drive' };
+    if (r.current?.cmd.action === 'goto') r.current = null; // restarts from where the robot is now
+    return this.enqueue(cmd);
   }
 
   cancel(index: number) {

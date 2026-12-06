@@ -208,6 +208,8 @@ Initial menu: burger, fries, hot dog, pizza (oven), soup (pot), soda (coke/sprit
   - Synthesized with Web Audio in `src/audio.ts` (no sound files); starts after the first click, M mutes. Not yet heard by Oli.
 - **Accept:** every action in the radial menu has a readable animation plus a sound; the robot never pops or teleports
 
+- Free mode (Oli, 2026-12-06): F or the help-bar button toggles; click the floor to drive (`World.goto`, clamped to `FREE_AREA`), OrbitControls camera. Station menus work in both modes.
+
 ### M5 — Guests
 - [ ] 4–6 guest variants: Tripo image → 3D → auto-rig → animation presets (walk, idle, talk/order, impatient, sit/eat); in-place clips with root motion done in code
 - [ ] `guestView.ts`: AnimationMixer, crossfades, speech bubble with order icons, patience ring

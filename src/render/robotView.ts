@@ -116,6 +116,8 @@ export function createRobotView(scene: THREE.Scene, db: Db, models: Models) {
 
   let heading: number | null = null;
   const lastPos = new THREE.Vector3();
+  const glide = new THREE.Vector3();
+  const speedCap = 6; // m/s; a bigger jump between frames is a pop
   let lastSpeed = 0;
   let headYaw = 0;
   let time = 0;
@@ -139,6 +141,11 @@ export function createRobotView(scene: THREE.Scene, db: Db, models: Models) {
           run.from[1] + (run.to[1] - run.from[1]) * k,
         );
       } else root.position.set(r.x, 0, r.z);
+      // Never pop: when a new target starts mid-drive (free mode), glide from where the robot was drawn.
+      if (lastPos.lengthSq() > 0 && lastPos.distanceTo(root.position) > 0.05 + speedCap * dt)
+        glide.copy(lastPos).sub(root.position);
+      glide.multiplyScalar(Math.exp(-dt * 8));
+      root.position.add(glide);
       const speed = dt > 0 ? lastPos.distanceTo(root.position) / dt : 0;
       const accel = dt > 0 ? (speed - lastSpeed) / dt : 0;
       lastPos.copy(root.position);
@@ -160,9 +167,7 @@ export function createRobotView(scene: THREE.Scene, db: Db, models: Models) {
       // Tip forward when speeding up, back when braking, a little forward while cruising.
       const pitch = (walking ? 0.03 : 0) + THREE.MathUtils.clamp(accel * 0.01, -0.08, 0.08);
       chassis.rotation.x = THREE.MathUtils.damp(chassis.rotation.x, pitch, 8, dt);
-      chassis.position.y = walking
-        ? Math.sin(time * 8) * 0.003
-        : Math.sin(time * 2.2) * 0.006;
+      chassis.position.y = walking ? Math.sin(time * 8) * 0.003 : Math.sin(time * 2.2) * 0.006;
 
       // Head: look at the station of the running command, else straight ahead.
       const st = r.current && db.content.stations.find((x) => x.id === r.current!.cmd.station);

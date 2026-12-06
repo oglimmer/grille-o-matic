@@ -1,7 +1,7 @@
 import type { Db } from './items';
 import { itemLabel, newItem } from './items';
 import { scoreTray } from './orders';
-import { pathLength } from './pathing';
+import { clampToFloor, pathLength } from './pathing';
 import type { Command, Emit, ItemInst, State } from './state';
 
 export const ROBOT_SPEED = 2.5; // m/s
@@ -22,6 +22,7 @@ export function holderOf(s: State, uid: number | undefined): ItemInst[] | null {
  * The same function checks commands (on a clone) and runs them (on the real state).
  */
 export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string | null {
+  if (cmd.action === 'goto') return cmd.to ? null : 'no target';
   if (cmd.action === 'move') {
     const r = s.robot;
     const i = r.fridge.findIndex((x) => x.uid === cmd.uid);
@@ -122,6 +123,7 @@ export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string 
 
 /** How long the robot works at the station. Attended stations (wash, cut) add the process time. */
 function actDuration(s: State, db: Db, cmd: Command): number {
+  if (cmd.action === 'goto') return 0;
   const st = db.station.get(cmd.station);
   if (cmd.action !== 'put' || !st?.attended) return ACT_TIME;
   const it = holderOf(s, cmd.uid)?.find((i) => i.uid === cmd.uid);
@@ -136,8 +138,12 @@ export function stepRobot(s: State, db: Db, dt: number, emit: Emit) {
     if (!cmd) return;
     const st = db.station.get(cmd.station);
     const from: [number, number] = [r.x, r.z];
-    // No station (move): the robot works where it stands.
-    const to: [number, number] = st ? [st.standSpot[0], st.standSpot[1]] : from;
+    // No station: 'move' works where it stands, 'goto' drives to its floor point.
+    const to: [number, number] = st
+      ? [st.standSpot[0], st.standSpot[1]]
+      : cmd.to
+        ? clampToFloor(cmd.to[0], cmd.to[1])
+        : from;
     r.current = {
       cmd,
       phase: 'walk',

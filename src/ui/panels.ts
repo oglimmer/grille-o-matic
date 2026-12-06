@@ -27,9 +27,14 @@ export function createPanels(world: World) {
   const queue = panel('queue');
   const toasts = panel('toasts');
   const help = panel('help');
-  help.set(
-    'Click a station to give the robot a command · <b>Tab</b>: overview · <b>M</b>: sound on/off',
-  );
+  const setHelp = (free: boolean) =>
+    help.set(
+      (free
+        ? 'Click the floor to drive · drag: turn · wheel: zoom · right drag: move camera'
+        : 'Click a station to give the robot a command · <b>Tab</b>: overview') +
+        ` · <b>M</b>: sound · <button data-free>${free ? 'Back to follow mode' : 'Free mode'} (F)</button>`,
+    );
+  setHelp(false);
 
   // pointerdown, not click: the strip re-renders while the robot works.
   queue.el.addEventListener('pointerdown', (e) => {
@@ -77,6 +82,7 @@ export function createPanels(world: World) {
 
   return {
     toast,
+    setFree: setHelp,
     onEvent(e: SimEvent) {
       if (e.type === 'commandFailed')
         toast(`Can't: ${e.cmd.label ?? e.cmd.action} (${e.reason})`, 'bad');

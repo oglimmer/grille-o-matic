@@ -1,13 +1,27 @@
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { World } from '../sim/world';
 
 const FOLLOW = new THREE.Vector3(0, 7.5, 6.5); // about 49° pitch
 const OVERVIEW_POS = new THREE.Vector3(0, 13, 10.5);
 const OVERVIEW_LOOK = new THREE.Vector3(0, 0, 0.8);
 
-/** Smoothed follow cam, framing the station the robot works at, Tab overview, fading occluders. */
-export function createCameraRig(camera: THREE.PerspectiveCamera, occluders: THREE.Mesh[]) {
+/**
+ * Smoothed follow cam, framing the station the robot works at, Tab overview, fading occluders.
+ * Free mode: the player turns (drag), zooms (wheel) and pans (right drag) the camera.
+ */
+export function createCameraRig(
+  camera: THREE.PerspectiveCamera,
+  occluders: THREE.Mesh[],
+  dom: HTMLElement,
+) {
   let overview = false;
+  const controls = new OrbitControls(camera, dom);
+  controls.enabled = false;
+  controls.enableDamping = true;
+  controls.minDistance = 2;
+  controls.maxDistance = 25;
+  controls.maxPolarAngle = Math.PI / 2 - 0.05; // stay above the floor
   const look = new THREE.Vector3();
   const pos = new THREE.Vector3().copy(FOLLOW);
   const wantLook = new THREE.Vector3();
@@ -20,11 +34,24 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, occluders: THRE
     toggleOverview() {
       overview = !overview;
     },
+    get free() {
+      return controls.enabled;
+    },
+    /** Free camera on/off. It starts from the current view; leaving it glides back to follow. */
+    setFree(on: boolean) {
+      controls.enabled = on;
+      if (on) controls.target.copy(look);
+      else {
+        pos.copy(camera.position);
+        look.copy(controls.target);
+      }
+    },
     /** `robotPos`: where the robot is drawn (smoother than the sim's 30 Hz position). */
     update(world: World, dt: number, robotPos: THREE.Vector3) {
       const r = world.state.robot;
       const st = r.current?.phase === 'act' ? world.db.station.get(r.current.cmd.station) : null;
-      if (overview) {
+      if (controls.enabled) controls.update();
+      else if (overview) {
         wantLook.copy(OVERVIEW_LOOK);
         wantPos.copy(OVERVIEW_POS);
       } else {
@@ -32,12 +59,14 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, occluders: THRE
         if (st) wantLook.lerp(new THREE.Vector3(st.position[0], 0.8, st.position[2]), 0.4);
         wantPos.copy(wantLook).add(FOLLOW);
       }
-      const k = first ? 1 : 1 - Math.exp(-dt * 4);
-      first = false;
-      look.lerp(wantLook, k);
-      pos.lerp(wantPos, k);
-      camera.position.copy(pos);
-      camera.lookAt(look);
+      if (!controls.enabled) {
+        const k = first ? 1 : 1 - Math.exp(-dt * 4);
+        first = false;
+        look.lerp(wantLook, k);
+        pos.lerp(wantPos, k);
+        camera.position.copy(pos);
+        camera.lookAt(look);
+      }
 
       // Fade stations between the camera and the robot.
       robotPoint.set(robotPos.x, 0.9, robotPos.z);

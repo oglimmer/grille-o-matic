@@ -200,3 +200,36 @@ describe('shift', () => {
     expect(w.state.stats.lost).toBeGreaterThan(0);
   });
 });
+
+describe('free mode: goto', () => {
+  const run = (w: World, s: number) => {
+    for (let t = 0; t < s; t += 1 / 30) w.update(1 / 30);
+  };
+
+  it('drives to the floor point and does nothing else', () => {
+    const w = new World(loadContent(), 1, 42);
+    expect(w.goto(2, 1)).toBeNull();
+    run(w, 3);
+    expect(w.state.robot.x).toBeCloseTo(2, 5);
+    expect(w.state.robot.z).toBeCloseTo(1, 5);
+    expect(w.state.robot.current).toBeNull();
+  });
+
+  it('keeps the target on the free floor (never into a wall or station)', () => {
+    const w = new World(loadContent(), 1, 42);
+    w.goto(50, -50);
+    run(w, 10);
+    expect(w.state.robot.x).toBeCloseTo(4.4, 5);
+    expect(w.state.robot.z).toBeCloseTo(-2.5, 5);
+  });
+
+  it('a new click changes the target instead of filling the queue', () => {
+    const w = new World(loadContent(), 1, 42);
+    w.goto(3, 0);
+    run(w, 0.5);
+    for (let i = 0; i < 10; i++) expect(w.goto(-3, 0)).toBeNull();
+    expect(w.state.robot.queue.length).toBe(1);
+    run(w, 6);
+    expect(w.state.robot.x).toBeCloseTo(-3, 5);
+  });
+});

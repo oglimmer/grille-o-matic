@@ -25,13 +25,26 @@ const robot = createRobotView(view.scene, world.db, models);
 const guests = createGuestViews(view.scene);
 const fx = createFx(view.scene, world.db);
 const audio = createAudio(world.db);
-const cam = createCameraRig(view.camera, stations.occluders);
+const cam = createCameraRig(view.camera, stations.occluders, view.renderer.domElement);
 const panels = createPanels(world);
 const radial = createRadial(world, (msg) => panels.toast(msg, 'bad'));
 
-setupPicking(view.camera, view.renderer.domElement, stations.hitVolumes, radial.open);
+// Free mode: click the floor to drive there, move the camera with the mouse. F or the button toggles.
+const toggleFree = () => {
+  cam.setFree(!cam.free);
+  panels.setFree(cam.free);
+};
+setupPicking(view.camera, view.renderer.domElement, stations.hitVolumes, radial.open, (x, z) => {
+  if (!cam.free) return;
+  const err = world.goto(x, z);
+  if (err) panels.toast(`Can't drive (${err})`, 'bad');
+});
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('[data-free]')) toggleFree();
+});
 window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Tab') return;
+  if (e.key === 'f' || e.key === 'F') toggleFree();
+  if (e.key !== 'Tab' || cam.free) return;
   e.preventDefault();
   cam.toggleOverview();
 });

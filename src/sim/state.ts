@@ -10,8 +10,11 @@ export interface ItemInst {
   leftAt: number | null;
 }
 
-/** 'move' needs no station: the robot moves an item from its mini fridge onto its tray. */
-export type Action = 'take' | 'put' | 'fill' | 'serve' | 'clear' | 'move';
+/**
+ * 'move' needs no station: the robot moves an item from its mini fridge onto its tray.
+ * 'goto' needs no station: free mode, the robot drives to `to`.
+ */
+export type Action = 'take' | 'put' | 'fill' | 'serve' | 'clear' | 'move' | 'goto';
 
 export interface Command {
   action: Action;
@@ -20,6 +23,8 @@ export interface Command {
   item?: string;
   /** put: item instance from the robot; take at a station: item instance in the station. */
   uid?: number;
+  /** goto: floor point [x, z]; clamped to the free floor (pathing.ts). */
+  to?: [number, number];
   /** serve: which guest. */
   guest?: number;
   /** UI text, filled in by World.options(). */
