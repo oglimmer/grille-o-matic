@@ -1,0 +1,7 @@
+id: robot_body
+refs: [assets/concept/style/robot.png]
+prompt: >-
+  Generate one square 1:1 image. Stylized toy-like 3D render of ONLY the lower body of the kitchen robot from the reference image: the round wheeled base, the short torso with the orange apron, the flat tray holder in front and the mini fridge box on its back. NO head and NO arms: the neck is a short flat round socket on top, the shoulders are small flat round sockets. Same colors and style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+height: 1.0
+slots: 0
+budget_tris: 12000

@@ -1,0 +1,5 @@
+id: tex/kitchen_floor
+refs: [assets/concept/style/kitchen_overview.png]
+prompt: >-
+  Generate one square 1:1 image. A seamless tileable texture, flat top-down orthographic view, no perspective: light warm grey square ceramic floor tiles, 4 by 4 tiles, thin light grout lines, same soft toy-like colors as the reference image. Even soft light, no shadows, no objects, no text.
+post: magick -modulate 100,25,100 (less pink), resize 512, webp 85

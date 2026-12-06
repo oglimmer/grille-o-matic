@@ -1,0 +1,7 @@
+id: robot_head
+refs: [assets/concept/style/robot.png]
+prompt: >-
+  Generate one square 1:1 image. Stylized toy-like 3D render of ONLY the head of the kitchen robot from the reference image: the rounded cream head with the dark visor face and the glowing eyes and smile, orange round ear pieces, the orange light on top, and a short neck below. Same colors and style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+height: 0.5
+slots: 0
+budget_tris: 6000

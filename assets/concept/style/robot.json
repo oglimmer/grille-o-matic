@@ -1,0 +1,11 @@
+{
+  "id": "style/robot",
+  "prompt": "Character turnaround sheet of a friendly kitchen robot in the same toy-like style as the reference image: front view, side view and back view side by side, same size, neutral light grey background. Round wheeled base, short torso, two arms with simple joints and two-finger grippers, a head with a wide visor face. On its back a small mini fridge box. In front of its torso a flat holder for a serving tray. Soft rounded low-poly shapes, clean PBR materials, warm orange and white, soft studio light, no shadows, no text.",
+  "refs": [
+    "assets/concept/style/kitchen_overview.png"
+  ],
+  "model": "chatgpt.com (manual, via Claude in Chrome)",
+  "seed": null,
+  "size": "chatgpt default",
+  "createdAt": "2026-12-06T12:48:16.592Z"
+}

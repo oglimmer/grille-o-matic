@@ -1,0 +1,7 @@
+id: sauce_dispenser
+refs: [assets/concept/style/kitchen_overview.png]
+prompt: >-
+  Generate one square 1:1 image. Stylized toy-like 3D render of a countertop sauce pump dispenser: a small steel stand holding one big rounded pump bottle with red sauce, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+height: 0.8
+slots: 0
+parts: [{"name": "pump", "min": [-0.15, 0.66, -0.15], "max": [0.15, 0.83, 0.3], "pivot": [0, 0.66, 0]}]

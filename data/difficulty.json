@@ -1,0 +1,38 @@
+[
+  {
+    "day": 1,
+    "shiftSeconds": 240,
+    "maxGuests": 2,
+    "spawnInterval": [30, 45],
+    "patience": 120,
+    "dishesPerOrder": [1, 1],
+    "drinkChance": 0.3
+  },
+  {
+    "day": 2,
+    "shiftSeconds": 240,
+    "maxGuests": 3,
+    "spawnInterval": [25, 40],
+    "patience": 110,
+    "dishesPerOrder": [1, 2],
+    "drinkChance": 0.4
+  },
+  {
+    "day": 3,
+    "shiftSeconds": 240,
+    "maxGuests": 4,
+    "spawnInterval": [20, 35],
+    "patience": 100,
+    "dishesPerOrder": [1, 2],
+    "drinkChance": 0.5
+  },
+  {
+    "day": 4,
+    "shiftSeconds": 240,
+    "maxGuests": 5,
+    "spawnInterval": [15, 30],
+    "patience": 90,
+    "dishesPerOrder": [1, 3],
+    "drinkChance": 0.6
+  }
+]

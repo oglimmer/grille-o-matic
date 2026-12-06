@@ -1,0 +1,85 @@
+import type { Db } from './items';
+import type { Emit, Order, State } from './state';
+import type { DayRules } from './world';
+
+/** Guest places at the counter, outside the kitchen (z > 4). */
+export const SPOTS: [number, number][] = [-2.4, -1.2, 0, 1.2, 2.4].map((x) => [x, 5.2]);
+export const DOOR: [number, number] = [6.5, 7];
+export const GUEST_SPEED = 1.4;
+
+export type Rng = () => number;
+export const between = (rng: Rng, [a, b]: [number, number]) => a + rng() * (b - a);
+export const intBetween = (rng: Rng, [a, b]: [number, number]) =>
+  a + Math.floor(rng() * (b - a + 1));
+const pick = <T>(rng: Rng, xs: T[]): T => xs[Math.floor(rng() * xs.length)] as T;
+
+export function makeOrder(db: Db, day: DayRules, rng: Rng): Order {
+  const recipes = day.menu.map((id) => db.recipe.get(id)).filter((r) => r !== undefined);
+  const dishes = recipes.filter((r) => r.kind === 'dish');
+  const drinks = recipes.filter((r) => r.kind === 'drink');
+  const n = intBetween(rng, day.difficulty.dishesPerOrder);
+  const order: Order = { dishes: [], drink: null };
+  for (let i = 0; i < n && dishes.length; i++) {
+    const r = pick(rng, dishes);
+    const pool = [...(r.extras?.from ?? [])];
+    const k = r.extras ? intBetween(rng, [r.extras.min, Math.min(r.extras.max, pool.length)]) : 0;
+    const extras: string[] = [];
+    for (let j = 0; j < k; j++) extras.push(...pool.splice(Math.floor(rng() * pool.length), 1));
+    order.dishes.push({ recipe: r.id, extras });
+  }
+  if (drinks.length && rng() < day.difficulty.drinkChance) order.drink = pick(rng, drinks).id;
+  return order;
+}
+
+function moveTo(g: { x: number; z: number }, [tx, tz]: [number, number], step: number) {
+  const d = Math.hypot(tx - g.x, tz - g.z);
+  if (d <= step) {
+    g.x = tx;
+    g.z = tz;
+    return true;
+  }
+  g.x += ((tx - g.x) / d) * step;
+  g.z += ((tz - g.z) / d) * step;
+  return false;
+}
+
+export function stepGuests(s: State, db: Db, day: DayRules, rng: Rng, dt: number, emit: Emit) {
+  const active = s.guests.filter((g) => g.phase !== 'leaving');
+  if (!s.shiftOver) s.spawnIn -= dt;
+  if (!s.shiftOver && s.spawnIn <= 0 && active.length < day.difficulty.maxGuests) {
+    const used = new Set(active.map((g) => g.spot));
+    const spot = SPOTS.findIndex((_, i) => !used.has(i));
+    if (spot >= 0) {
+      const p = day.difficulty.patience;
+      s.guests.push({
+        id: s.nextGuestId++,
+        order: makeOrder(db, day, rng),
+        phase: 'arriving',
+        x: DOOR[0],
+        z: DOOR[1],
+        spot,
+        patience: p,
+        patienceMax: p,
+      });
+      s.spawnIn = between(rng, day.difficulty.spawnInterval);
+    }
+  }
+
+  for (const g of s.guests) {
+    const step = GUEST_SPEED * dt;
+    if (g.phase === 'arriving' && moveTo(g, SPOTS[g.spot] ?? DOOR, step)) {
+      g.phase = 'waiting';
+      emit({ type: 'orderPlaced', guest: g });
+    } else if (g.phase === 'waiting') {
+      g.patience = Math.max(0, g.patience - dt);
+      if (g.patience === 0) {
+        g.phase = 'leaving';
+        s.stats.lost++;
+        emit({ type: 'guestLeft', guest: g });
+      }
+    } else if (g.phase === 'leaving') {
+      moveTo(g, DOOR, step);
+    }
+  }
+  s.guests = s.guests.filter((g) => !(g.phase === 'leaving' && g.x === DOOR[0] && g.z === DOOR[1]));
+}

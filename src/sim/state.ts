@@ -1,0 +1,110 @@
+// Plain-data sim state. Everything here must survive structuredClone (used for dry runs).
+
+export interface ItemInst {
+  uid: number;
+  id: string;
+  state: string;
+  /** Seconds spent in the current station process. */
+  timer: number;
+  /** Sim time when the item was last taken out of a station (for freshness). */
+  leftAt: number | null;
+}
+
+/** 'move' needs no station: the robot moves an item from its mini fridge onto its tray. */
+export type Action = 'take' | 'put' | 'fill' | 'serve' | 'clear' | 'move';
+
+export interface Command {
+  action: Action;
+  station: string;
+  /** take at fridge/pantry: which item id. */
+  item?: string;
+  /** put: item instance from the robot; take at a station: item instance in the station. */
+  uid?: number;
+  /** serve: which guest. */
+  guest?: number;
+  /** UI text, filled in by World.options(). */
+  label?: string;
+}
+
+export interface Tray {
+  stack: ItemInst[];
+  glass: ItemInst;
+}
+
+export interface Running {
+  cmd: Command;
+  phase: 'walk' | 'act';
+  t: number;
+  duration: number;
+  from: [number, number];
+  to: [number, number];
+}
+
+export interface RobotState {
+  x: number;
+  z: number;
+  heading: number;
+  tray: Tray | null;
+  fridge: ItemInst[];
+  queue: Command[];
+  current: Running | null;
+}
+
+export interface OrderDish {
+  recipe: string;
+  /** Extra item ids the guest wants on this dish (sauces). */
+  extras: string[];
+}
+
+export interface Order {
+  dishes: OrderDish[];
+  drink: string | null;
+}
+
+export interface Guest {
+  id: number;
+  order: Order;
+  phase: 'arriving' | 'waiting' | 'leaving';
+  x: number;
+  z: number;
+  spot: number;
+  patience: number;
+  patienceMax: number;
+}
+
+export interface ServeResult {
+  pay: number;
+  tip: number;
+  penalty: number;
+  total: number;
+  missing: string[];
+  wrong: string[];
+  stale: number;
+}
+
+export interface State {
+  time: number;
+  nextUid: number;
+  robot: RobotState;
+  stations: Record<string, ItemInst[]>;
+  guests: Guest[];
+  nextGuestId: number;
+  spawnIn: number;
+  score: number;
+  stats: { served: number; lost: number; burnt: number; wasted: number };
+  /** No new guests after the shift time; the last guests can still be served. */
+  shiftOver: boolean;
+  ended: boolean;
+}
+
+export type SimEvent =
+  | { type: 'itemStateChanged'; station: string; item: ItemInst }
+  | { type: 'orderPlaced'; guest: Guest }
+  | { type: 'orderServed'; guest: Guest; result: ServeResult }
+  | { type: 'guestLeft'; guest: Guest }
+  | { type: 'commandDone'; cmd: Command }
+  | { type: 'commandFailed'; cmd: Command; reason: string }
+  | { type: 'shiftOver' }
+  | { type: 'shiftEnded' };
+
+export type Emit = (e: SimEvent) => void;

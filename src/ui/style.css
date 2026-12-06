@@ -1,0 +1,275 @@
+body {
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+  color: #f3f4f6;
+}
+.label-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.muted {
+  color: #9ca3af;
+}
+#hud,
+#orders,
+#inventory,
+#queue,
+#help {
+  position: absolute;
+  background: rgba(17, 24, 39, 0.82);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+#hud {
+  top: 12px;
+  left: 12px;
+}
+#help {
+  bottom: 12px;
+  right: 12px;
+  font-size: 12px;
+  color: #d1d5db;
+}
+
+/* Orders sidebar */
+#orders {
+  top: 12px;
+  right: 12px;
+  width: 230px;
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+}
+#orders h3 {
+  margin: 0 0 6px;
+}
+.order {
+  border-top: 1px solid #374151;
+  padding: 6px 0;
+}
+.order-head {
+  font-weight: 600;
+}
+.order ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.bar {
+  height: 6px;
+  background: #374151;
+  border-radius: 3px;
+  margin-top: 4px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: #22c55e;
+  border-radius: 3px;
+}
+.bar.low i {
+  background: #ef4444;
+}
+
+/* Robot inventory */
+#inventory {
+  bottom: 64px;
+  left: 12px;
+  max-width: 45vw;
+  display: grid;
+  gap: 4px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #1f2937;
+  border-radius: 10px;
+  padding: 1px 8px 1px 4px;
+  margin: 1px 2px;
+  font-size: 12px;
+}
+.chip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #0006;
+}
+
+/* Command queue strip */
+#queue {
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.cmd {
+  position: relative;
+  overflow: hidden;
+  background: #1f2937;
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.cmd.running {
+  outline: 2px solid #f59e0b;
+}
+.cmd.running i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #f59e0b44;
+}
+.cmd button {
+  background: #374151;
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* 3D labels */
+.station-label {
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 1px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.robot-label,
+.guest-label {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 1px 6px;
+  border-radius: 6px;
+  text-align: center;
+}
+.guest-label i {
+  display: block;
+  height: 4px;
+  margin-top: 2px;
+  background: linear-gradient(90deg, #22c55e calc(var(--k) * 100%), #4b5563 0);
+}
+.guest-label.leaving {
+  opacity: 0.4;
+}
+.ring {
+  --k: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: conic-gradient(#22c55e calc(var(--k) * 360deg), rgba(0, 0, 0, 0.5) 0);
+  mask: radial-gradient(circle, transparent 8px, #000 9px);
+}
+.ring.burning {
+  background: conic-gradient(#ef4444 calc(var(--k) * 360deg), rgba(0, 0, 0, 0.5) 0);
+}
+
+/* Radial menu */
+#radial {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+}
+#radial button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 20px;
+  padding: 10px 14px;
+  min-height: 40px;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.radial-opt {
+  background: #f9fafb;
+  color: #111827;
+  box-shadow: 0 2px 8px #0006;
+}
+.radial-opt:hover {
+  background: #fde68a;
+}
+.radial-center {
+  background: #111827;
+  color: #fff;
+  font-weight: 700;
+}
+.radial-note {
+  background: #374151;
+  color: #e5e7eb;
+}
+
+/* Toasts */
+#toasts {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  pointer-events: none;
+}
+.toast {
+  background: rgba(17, 24, 39, 0.9);
+  padding: 5px 12px;
+  border-radius: 8px;
+  animation: fade 3.5s forwards;
+}
+.toast.bad {
+  background: rgba(153, 27, 27, 0.92);
+}
+.toast.good {
+  background: rgba(21, 128, 61, 0.92);
+}
+@keyframes fade {
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* End of shift */
+#summary {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+#summary .card {
+  background: #111827;
+  padding: 24px 32px;
+  border-radius: 14px;
+  text-align: center;
+}
+#summary .big {
+  font-size: 28px;
+  font-weight: 700;
+}
+#summary a {
+  display: inline-block;
+  margin: 0 6px;
+  padding: 10px 16px;
+  background: #f59e0b;
+  color: #111827;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+}
+.chip.movable {
+  cursor: pointer;
+  outline: 1px solid #f59e0b;
+}
+.chip.movable:hover {
+  background: #78350f;
+}

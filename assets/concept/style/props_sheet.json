@@ -1,0 +1,11 @@
+{
+  "id": "style/props_sheet",
+  "prompt": "Prop sheet of fast-food items in a grid, each isolated, neutral light grey background, same toy-like style as the reference image: burger bun, raw patty, cooked patty, burnt patty, sausage, hot dog bun, whole potato, raw fries, golden fries, whole lettuce, cut lettuce, whole tomato, tomato slices, cheese slice, raw pizza, baked pizza, soup pot, empty cup, filled soda cup, serving tray, ketchup blob, mustard blob, mayo blob. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no labels.",
+  "refs": [
+    "assets/concept/style/kitchen_overview.png"
+  ],
+  "model": "chatgpt.com (manual, via Claude in Chrome)",
+  "seed": null,
+  "size": "chatgpt default",
+  "createdAt": "2026-12-06T12:51:12.148Z"
+}

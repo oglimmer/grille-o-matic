@@ -1,0 +1,7 @@
+id: fryer
+refs: [assets/concept/style/kitchen_overview.png]
+prompt: >-
+  Generate one square 1:1 image. Stylized toy-like 3D render of a commercial deep fryer, stainless steel, one wire basket with a black handle, two control knobs, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+height: 0.95
+slots: 1
+parts: [{"name": "basket", "min": [-0.32, 0.66, -0.32], "max": [0.32, 0.8, 0.56], "pivot": [0, 0.7, 0]}]

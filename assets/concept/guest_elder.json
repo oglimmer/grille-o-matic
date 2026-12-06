@@ -1,0 +1,11 @@
+{
+  "id": "guest_elder",
+  "prompt": "Generate one square 1:1 image. Stylized toy-like 3D render of the elderly lady guest with a handbag from the reference image, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, front view, standing in an A-pose with arms slightly away from the body, full body in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.",
+  "refs": [
+    "assets/concept/style/guests.png"
+  ],
+  "model": "chatgpt.com (manual, via Claude in Chrome)",
+  "seed": null,
+  "size": "chatgpt default",
+  "createdAt": "2026-12-06T16:32:42.971Z"
+}

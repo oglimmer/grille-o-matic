@@ -1,0 +1,11 @@
+{
+  "id": "robot",
+  "prompt": "Generate one square 1:1 image. Stylized toy-like 3D render of the friendly kitchen robot from the reference image, with the flat tray holder in front and the mini fridge box on its back, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full body in frame, arms slightly away from the body. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.",
+  "refs": [
+    "assets/concept/style/robot.png"
+  ],
+  "model": "chatgpt.com (manual, via Claude in Chrome)",
+  "seed": null,
+  "size": "chatgpt default",
+  "createdAt": "2026-12-06T16:30:50.011Z"
+}

@@ -1,0 +1,297 @@
+[
+  {
+    "id": "bun",
+    "source": "pantry",
+    "initial": "plain",
+    "states": {
+      "plain": {}
+    },
+    "visual": {
+      "plain": "bun"
+    }
+  },
+  {
+    "id": "hotdog_bun",
+    "source": "pantry",
+    "initial": "plain",
+    "states": {
+      "plain": {}
+    },
+    "visual": {
+      "plain": "hotdog_bun"
+    }
+  },
+  {
+    "id": "patty",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "pan": {
+            "to": "cooked",
+            "time": 8
+          }
+        }
+      },
+      "cooked": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 6
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "patty_raw",
+      "cooked": "patty_cooked",
+      "burnt": "patty_burnt"
+    }
+  },
+  {
+    "id": "sausage",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "pan": {
+            "to": "cooked",
+            "time": 6
+          }
+        }
+      },
+      "cooked": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 6
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "sausage_raw",
+      "cooked": "sausage_cooked",
+      "burnt": "sausage_burnt"
+    }
+  },
+  {
+    "id": "potato",
+    "source": "pantry",
+    "initial": "whole",
+    "states": {
+      "whole": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "fryer": {
+            "to": "fried",
+            "time": 7
+          }
+        }
+      },
+      "fried": {
+        "process": {
+          "fryer": {
+            "to": "burnt",
+            "time": 5
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "whole": "potato",
+      "cut": "fries_raw",
+      "fried": "fries_cooked",
+      "burnt": "fries_burnt"
+    }
+  },
+  {
+    "id": "lettuce",
+    "source": "fridge",
+    "initial": "dirty",
+    "states": {
+      "dirty": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "dirty": "lettuce_whole",
+      "washed": "lettuce_whole",
+      "cut": "lettuce_cut"
+    }
+  },
+  {
+    "id": "tomato",
+    "source": "fridge",
+    "initial": "dirty",
+    "states": {
+      "dirty": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "dirty": "tomato_whole",
+      "washed": "tomato_whole",
+      "cut": "tomato_cut"
+    }
+  },
+  {
+    "id": "cheese",
+    "source": "fridge",
+    "initial": "slice",
+    "states": {
+      "slice": {}
+    },
+    "visual": {
+      "slice": "cheese_slice"
+    }
+  },
+  {
+    "id": "pizza",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "oven": {
+            "to": "baked",
+            "time": 12
+          }
+        }
+      },
+      "baked": {
+        "process": {
+          "oven": {
+            "to": "burnt",
+            "time": 8
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "pizza_raw",
+      "baked": "pizza_baked",
+      "burnt": "pizza_burnt"
+    }
+  },
+  {
+    "id": "soup",
+    "source": "pantry",
+    "initial": "mix",
+    "states": {
+      "mix": {
+        "process": {
+          "pot": {
+            "to": "cooked",
+            "time": 10
+          }
+        }
+      },
+      "cooked": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 10
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "mix": "soup_mix",
+      "cooked": "soup_cooked",
+      "burnt": "soup_burnt"
+    }
+  },
+  {
+    "id": "ketchup",
+    "source": "sauce_ketchup",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_ketchup"
+    }
+  },
+  {
+    "id": "mustard",
+    "source": "sauce_mustard",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_mustard"
+    }
+  },
+  {
+    "id": "mayo",
+    "source": "sauce_mayo",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_mayo"
+    }
+  },
+  {
+    "id": "glass",
+    "source": "tray_dispenser",
+    "initial": "empty",
+    "states": {
+      "empty": {},
+      "coke": {},
+      "sprite": {},
+      "drpepper": {}
+    },
+    "visual": {
+      "empty": "cup_empty",
+      "coke": "cup_full_coke",
+      "sprite": "cup_full_sprite",
+      "drpepper": "cup_full_drpepper"
+    }
+  }
+]

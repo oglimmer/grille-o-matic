@@ -1,0 +1,178 @@
+import type { Content } from './content';
+import { stepGuests, type Rng } from './guests';
+import { itemLabel, makeDb, nameOf, type Db } from './items';
+import { applyAction, stepRobot } from './robot';
+import type { Command, SimEvent, State } from './state';
+import { stepStations } from './stations';
+
+export const STEP = 1 / 30;
+const FIRST_GUEST_AFTER = 3;
+
+export interface DayRules {
+  day: number;
+  difficulty: Content['difficulty'][number];
+  menu: string[];
+}
+
+/** The entry for a day, or the last one before it (days past the data reuse the hardest day). */
+function forDay<T extends { day: number }>(list: T[], day: number): T {
+  const sorted = [...list].sort((a, b) => a.day - b.day);
+  const hit = sorted.filter((x) => x.day <= day).pop() ?? sorted[0];
+  if (!hit) throw new Error('no day data');
+  return hit;
+}
+
+export function mulberry32(seed: number): Rng {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export class World {
+  readonly db: Db;
+  readonly day: DayRules;
+  state: State;
+  private rng: Rng;
+  private acc = 0;
+  private events: SimEvent[] = [];
+  private emit = (e: SimEvent) => void this.events.push(e);
+
+  constructor(content: Content, day = 1, seed = 1) {
+    this.db = makeDb(content);
+    this.rng = mulberry32(seed);
+    this.day = {
+      day,
+      difficulty: forDay(content.difficulty, day),
+      menu: forDay(content.menu, day).recipes,
+    };
+    this.state = {
+      time: 0,
+      nextUid: 1,
+      robot: { x: 0, z: 0, heading: Math.PI, tray: null, fridge: [], queue: [], current: null },
+      stations: Object.fromEntries(content.stations.map((s) => [s.id, []])),
+      guests: [],
+      nextGuestId: 1,
+      spawnIn: FIRST_GUEST_AFTER,
+      score: 0,
+      stats: { served: 0, lost: 0, burnt: 0, wasted: 0 },
+      shiftOver: false,
+      ended: false,
+    };
+  }
+
+  /** Real time fed in but not simulated yet (< STEP); the renderer adds it to look smooth. */
+  get lag() {
+    return this.acc;
+  }
+
+  /** Feed real time; the sim advances in fixed steps. */
+  update(realDt: number) {
+    this.acc += Math.min(realDt, 0.25);
+    while (this.acc >= STEP) {
+      this.step(STEP);
+      this.acc -= STEP;
+    }
+  }
+
+  step(dt: number) {
+    const s = this.state;
+    if (s.ended) return;
+    s.time += dt;
+    stepStations(s, this.db, dt, this.emit);
+    stepRobot(s, this.db, dt, this.emit);
+    stepGuests(s, this.db, this.day, this.rng, dt, this.emit);
+    if (!s.shiftOver && s.time >= this.day.difficulty.shiftSeconds) {
+      s.shiftOver = true;
+      this.emit({ type: 'shiftOver' });
+    }
+    if (s.shiftOver && s.guests.length === 0) {
+      s.ended = true;
+      this.emit({ type: 'shiftEnded' });
+    }
+  }
+
+  get timeLeft() {
+    return Math.max(0, this.day.difficulty.shiftSeconds - this.state.time);
+  }
+
+  queueFull() {
+    const r = this.state.robot;
+    return r.queue.length + (r.current ? 1 : 0) >= this.db.content.robot.commandQueueSize;
+  }
+
+  enqueue(cmd: Command): string | null {
+    if (this.queueFull()) return 'command queue is full';
+    this.state.robot.queue.push(cmd);
+    return null;
+  }
+
+  cancel(index: number) {
+    this.state.robot.queue.splice(index, 1);
+  }
+
+  drainEvents(): SimEvent[] {
+    return this.events.splice(0);
+  }
+
+  /**
+   * Commands that make sense at this station after the queued commands have run.
+   * Cooking timers are not predicted: a queued "take" from a pan is valid whatever the state.
+   */
+  /** The state after the running and queued commands are done (cooking timers not included). */
+  private predict(): State {
+    const pred = structuredClone(this.state);
+    const r = pred.robot;
+    for (const c of [...(r.current ? [r.current.cmd] : []), ...r.queue])
+      applyAction(pred, this.db, c, () => {});
+    return pred;
+  }
+
+  /** Error text if this command would fail after the queue, else null. */
+  check(cmd: Command): string | null {
+    if (this.queueFull()) return 'command queue is full';
+    return applyAction(this.predict(), this.db, cmd, () => {});
+  }
+
+  options(stationId: string): Command[] {
+    const st = this.db.station.get(stationId);
+    if (!st || this.queueFull()) return [];
+    const noop = () => {};
+    const pred = this.predict();
+    const r = pred.robot;
+
+    const out: Command[] = [];
+    const add = (cmd: Command) => {
+      if (out.some((o) => o.label === cmd.label)) return;
+      if (applyAction(structuredClone(pred), this.db, cmd, noop) === null) out.push(cmd);
+    };
+    const station = { station: st.id };
+    for (const action of st.actions) {
+      if (action === 'take') {
+        if (st.type === 'tray_dispenser') add({ ...station, action, label: 'Take tray' });
+        else if (st.type === 'fridge' || st.type === 'pantry')
+          for (const it of this.db.content.items.filter((i) => i.source === st.id))
+            add({ ...station, action, item: it.id, label: `Take ${nameOf(it.id)}` });
+        else if (st.type === 'sauce')
+          add({ ...station, action, label: `Add ${st.variant ?? 'sauce'}` });
+        else
+          for (const it of pred.stations[st.id] ?? [])
+            add({ ...station, action, uid: it.uid, label: `Take ${itemLabel(this.db, it)}` });
+      } else if (action === 'put') {
+        const verb = st.type === 'trash' ? 'Throw away' : 'Put';
+        for (const it of [...r.fridge, ...(r.tray?.stack ?? [])])
+          add({ ...station, action, uid: it.uid, label: `${verb} ${itemLabel(this.db, it)}` });
+      } else if (action === 'fill') {
+        add({ ...station, action, label: `Fill glass: ${st.variant}` });
+      } else if (action === 'serve') {
+        for (const g of pred.guests.filter((g) => g.phase !== 'leaving'))
+          add({ ...station, action, guest: g.id, label: `Serve guest #${g.id}` });
+      } else if (action === 'clear') {
+        add({ ...station, action, label: 'Empty the tray' });
+      }
+    }
+    return out;
+  }
+}

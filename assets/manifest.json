@@ -1,0 +1,66 @@
+{
+  "cutting_table": {
+    "file": "models/cutting_table.glb",
+    "tris": 10000
+  },
+  "delivery_counter": {
+    "file": "models/delivery_counter.glb",
+    "tris": 9998
+  },
+  "fridge": {
+    "file": "models/fridge.glb",
+    "tris": 9998
+  },
+  "fryer": {
+    "file": "models/fryer.glb",
+    "tris": 9997
+  },
+  "oven": {
+    "file": "models/oven.glb",
+    "tris": 9998
+  },
+  "pan_on_burner": {
+    "file": "models/pan_on_burner.glb",
+    "tris": 10000
+  },
+  "pantry_shelf": {
+    "file": "models/pantry_shelf.glb",
+    "tris": 10000
+  },
+  "pot_on_stove": {
+    "file": "models/pot_on_stove.glb",
+    "tris": 9997
+  },
+  "robot_body": {
+    "file": "models/robot_body.glb",
+    "tris": 12000
+  },
+  "robot_head": {
+    "file": "models/robot_head.glb",
+    "tris": 6000
+  },
+  "sauce_dispenser": {
+    "file": "models/sauce_dispenser.glb",
+    "tris": 9998
+  },
+  "soda_fountain": {
+    "file": "models/soda_fountain.glb",
+    "tris": 9998
+  },
+  "table_set": {
+    "file": "models/table_set.glb",
+    "tris": 10000
+  },
+  "trash_can": {
+    "file": "models/trash_can.glb",
+    "tris": 10000
+  },
+  "tray_dispenser": {
+    "file": "models/tray_dispenser.glb",
+    "tris": 10000
+  },
+  "wash_table": {
+    "file": "models/wash_table.glb",
+    "tris": 10000
+  }
+}

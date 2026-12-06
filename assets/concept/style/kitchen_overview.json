@@ -1,0 +1,9 @@
+{
+  "id": "style/kitchen_overview",
+  "prompt": "Stylized toy-like 3D render of a small fast-food restaurant kitchen, seen from above at a 50 degree angle. Soft rounded low-poly shapes, clean PBR materials, pastel and warm colors, soft studio lighting, gentle shadows. Along the back wall: two deep fryers, two pans on burners, two soup pots on stoves, two ovens. Left wall: a tall fridge, a pantry shelf, a sink, a wooden cutting table. Right wall: three soda fountains and three sauce dispensers (red, yellow, white). Front: a tray dispenser, a delivery counter with a pass-through window to a small dining area, a trash can. Open floor in the middle. No people, no text, no logos.",
+  "refs": [],
+  "model": "chatgpt.com (manual, via Claude in Chrome)",
+  "seed": null,
+  "size": "chatgpt default",
+  "createdAt": "2026-12-06T12:46:42.124Z"
+}

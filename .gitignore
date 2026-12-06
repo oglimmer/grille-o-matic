@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.DS_Store
+# Rebuilt by `npm run normalize`; the paid Tripo originals (assets/raw/<id>.glb) are kept.
+assets/raw/*.norm.glb

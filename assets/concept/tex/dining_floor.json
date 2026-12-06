@@ -1,0 +1,11 @@
+{
+  "id": "tex/dining_floor",
+  "prompt": "Generate one square 1:1 image. A seamless tileable texture, flat top-down orthographic view, no perspective: pink and cream checkerboard floor tiles, 4 by 4 tiles, retro diner style, same soft toy-like colors as the reference image. Even soft light, no shadows, no objects, no text.",
+  "refs": [
+    "assets/concept/style/kitchen_overview.png"
+  ],
+  "model": "chatgpt.com (manual, via Claude in Chrome)",
+  "seed": null,
+  "size": "chatgpt default",
+  "createdAt": "2026-12-06T17:26:56.971Z"
+}

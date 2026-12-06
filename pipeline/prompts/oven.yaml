@@ -1,0 +1,7 @@
+id: oven
+refs: [assets/concept/style/kitchen_overview.png]
+prompt: >-
+  Generate one square 1:1 image. Stylized toy-like 3D render of a small commercial oven, stainless steel, glass door with warm inner light, one knob, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+height: 1.1
+slots: 1
+parts: [{"name": "door", "min": [-0.41, 0.42, 0.33], "max": [0.41, 1.07, 0.6], "pivot": [0, 0.43, 0.36]}]

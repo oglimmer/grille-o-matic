@@ -1,0 +1,7 @@
+id: pot_on_stove
+refs: [assets/concept/style/kitchen_overview.png]
+prompt: >-
+  Generate one square 1:1 image. Stylized toy-like 3D render of a single gas stove unit, stainless steel, with a big steel soup pot with two handles on the blue flame, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+height: 0.9
+slots: 1
+parts: [{"name": "pot", "min": [-0.38, 0.552, -0.4], "max": [0.38, 1.0, 0.4], "pivot": [0, 0.552, 0]}]

@@ -1,0 +1,133 @@
+[
+  {
+    "id": "burger",
+    "name": "Burger",
+    "kind": "dish",
+    "price": 6,
+    "tray": [
+      {
+        "item": "bun"
+      },
+      {
+        "item": "patty",
+        "state": "cooked"
+      },
+      {
+        "item": "cheese",
+        "optional": true
+      },
+      {
+        "item": "lettuce",
+        "state": "cut",
+        "optional": true
+      },
+      {
+        "item": "tomato",
+        "state": "cut",
+        "optional": true
+      }
+    ],
+    "extras": {
+      "from": ["ketchup", "mustard", "mayo"],
+      "min": 0,
+      "max": 2
+    }
+  },
+  {
+    "id": "fries",
+    "name": "Fries",
+    "kind": "dish",
+    "price": 3,
+    "tray": [
+      {
+        "item": "potato",
+        "state": "fried"
+      }
+    ],
+    "extras": {
+      "from": ["ketchup", "mayo"],
+      "min": 0,
+      "max": 1
+    }
+  },
+  {
+    "id": "hotdog",
+    "name": "Hot Dog",
+    "kind": "dish",
+    "price": 4,
+    "tray": [
+      {
+        "item": "hotdog_bun"
+      },
+      {
+        "item": "sausage",
+        "state": "cooked"
+      }
+    ],
+    "extras": {
+      "from": ["ketchup", "mustard"],
+      "min": 0,
+      "max": 2
+    }
+  },
+  {
+    "id": "pizza",
+    "name": "Pizza",
+    "kind": "dish",
+    "price": 8,
+    "tray": [
+      {
+        "item": "pizza",
+        "state": "baked"
+      }
+    ]
+  },
+  {
+    "id": "soup",
+    "name": "Soup",
+    "kind": "dish",
+    "price": 5,
+    "tray": [
+      {
+        "item": "soup",
+        "state": "cooked"
+      }
+    ]
+  },
+  {
+    "id": "soda_coke",
+    "name": "Coke",
+    "kind": "drink",
+    "price": 2,
+    "tray": [
+      {
+        "item": "glass",
+        "state": "coke"
+      }
+    ]
+  },
+  {
+    "id": "soda_sprite",
+    "name": "Sprite",
+    "kind": "drink",
+    "price": 2,
+    "tray": [
+      {
+        "item": "glass",
+        "state": "sprite"
+      }
+    ]
+  },
+  {
+    "id": "soda_drpepper",
+    "name": "Dr Pepper",
+    "kind": "drink",
+    "price": 2,
+    "tray": [
+      {
+        "item": "glass",
+        "state": "drpepper"
+      }
+    ]
+  }
+]

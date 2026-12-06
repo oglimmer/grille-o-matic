@@ -1,0 +1,27 @@
+[
+  {
+    "day": 1,
+    "recipes": ["burger", "fries", "soda_coke", "soda_sprite", "soda_drpepper"]
+  },
+  {
+    "day": 2,
+    "recipes": ["burger", "fries", "hotdog", "soda_coke", "soda_sprite", "soda_drpepper"]
+  },
+  {
+    "day": 3,
+    "recipes": ["burger", "fries", "hotdog", "soup", "soda_coke", "soda_sprite", "soda_drpepper"]
+  },
+  {
+    "day": 4,
+    "recipes": [
+      "burger",
+      "fries",
+      "hotdog",
+      "soup",
+      "pizza",
+      "soda_coke",
+      "soda_sprite",
+      "soda_drpepper"
+    ]
+  }
+]

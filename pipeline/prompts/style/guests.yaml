@@ -1,0 +1,6 @@
+id: style/guests
+refs: [assets/concept/style/kitchen_overview.png, assets/concept/style/robot.png]
+prompt: >-
+  Three different restaurant guest characters side by side, full body, front view, standing, neutral light grey background,
+  same toy-like style as the reference images: a tall office worker, a kid with a cap, an elderly lady with a handbag.
+  Soft rounded low-poly shapes, simple friendly faces, clean PBR materials, soft studio light, no shadows, no text.
