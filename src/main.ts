@@ -12,9 +12,12 @@ import { loadContent } from './sim/content';
 import { World } from './sim/world';
 import { createPanels } from './ui/panels';
 import { createRadial } from './ui/radial';
+import { createTutorial, tutorialDone } from './ui/tutorial';
 
 const params = new URLSearchParams(location.search);
-const day = Math.max(1, Number(params.get('day')) || 1);
+// ?day=N picks a day (0 = tutorial). Without it: the tutorial until it was finished once.
+const asked = params.get('day');
+const day = asked !== null ? Math.max(0, Math.floor(Number(asked)) || 0) : tutorialDone() ? 1 : 0;
 const world = new World(loadContent(), day, Date.now() % 2 ** 31);
 
 const view = createScene(document.body);
@@ -49,11 +52,31 @@ window.addEventListener('keydown', (e) => {
   cam.toggleOverview();
 });
 
+const tutorial = day === 0 ? createTutorial(stations.highlight) : null;
+let started = false;
+panels.intro(() => (started = true));
+// Esc / P: pause. The overlay is a plain card; any of the two keys or a click on it resumes.
+let paused = false;
+const pauseCard = document.createElement('div');
+pauseCard.id = 'summary';
+pauseCard.innerHTML =
+  '<div class="card"><h2>Paused</h2><p>Press Esc or P, or click, to go on</p></div>';
+const togglePause = () => {
+  if (!started || world.state.ended) return;
+  paused = !paused;
+  if (paused) document.body.append(pauseCard);
+  else pauseCard.remove();
+};
+pauseCard.addEventListener('click', togglePause);
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
+});
+
 let last = performance.now();
 view.renderer.setAnimationLoop((now) => {
   const dt = (now - last) / 1000;
   last = now;
-  world.update(dt);
+  world.update(started && !paused ? dt : 0); // the day waits for the intro card and the pause
   for (const e of world.drainEvents()) {
     panels.onEvent(e);
     audio.onEvent(e);
@@ -65,5 +88,6 @@ view.renderer.setAnimationLoop((now) => {
   guests.sync(world.state, dt);
   cam.update(world, dt, robot.root.position);
   panels.sync();
+  if (started) tutorial?.sync(world.state);
   view.render();
 });

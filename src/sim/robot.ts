@@ -107,6 +107,7 @@ export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string 
       const result = scoreTray(db, g.order, r.tray, s.time, g.patience / g.patienceMax);
       s.score += result.total;
       s.stats.served++;
+      s.stats.tips += result.tip;
       afterServe(s, g);
       r.tray = null;
       emit({ type: 'orderServed', guest: g, result });

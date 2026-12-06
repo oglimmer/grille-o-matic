@@ -233,3 +233,12 @@ describe('free mode: goto', () => {
     expect(w.state.robot.x).toBeCloseTo(-3, 5);
   });
 });
+
+describe('day rules', () => {
+  it('names the dishes that are new today', () => {
+    expect(new World(loadContent(), 1, 1).day.newToday).toEqual([]);
+    expect(new World(loadContent(), 2, 1).day.newToday).toEqual(['hotdog']);
+    expect(new World(loadContent(), 4, 1).day.newToday).toEqual(['pizza']);
+    expect(new World(loadContent(), 9, 1).day.newToday).toEqual([]); // past the data: same as day 4
+  });
+});

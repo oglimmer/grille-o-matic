@@ -3,7 +3,7 @@ import { atCounter, stepGuests, type Rng } from './guests';
 import { itemLabel, makeDb, nameOf, type Db } from './items';
 import { clampToFloor } from './pathing';
 import { applyAction, stepRobot } from './robot';
-import type { Command, SimEvent, State } from './state';
+import type { Command, Order, SimEvent, State } from './state';
 import { stepStations } from './stations';
 
 export const STEP = 1 / 30;
@@ -13,7 +13,17 @@ export interface DayRules {
   day: number;
   difficulty: Content['difficulty'][number];
   menu: string[];
+  /** Recipes on today's menu that were not on yesterday's. */
+  newToday: string[];
+  /** Tutorial (day 0): every guest orders this. */
+  fixedOrder?: Order;
 }
+
+/** Day 0: one patient guest who wants one burger with ketchup (ui/tutorial.ts guides the player). */
+export const TUTORIAL_ORDER: Order = {
+  dishes: [{ recipe: 'burger', extras: ['ketchup'] }],
+  drink: null,
+};
 
 /** The entry for a day, or the last one before it (days past the data reuse the hardest day). */
 function forDay<T extends { day: number }>(list: T[], day: number): T {
@@ -44,11 +54,30 @@ export class World {
   constructor(content: Content, day = 1, seed = 1) {
     this.db = makeDb(content);
     this.rng = mulberry32(seed);
-    this.day = {
-      day,
-      difficulty: forDay(content.difficulty, day),
-      menu: forDay(content.menu, day).recipes,
-    };
+    this.day =
+      day === 0
+        ? {
+            day,
+            // shortcut: one guest, no time pressure; huge spawn interval = no second guest.
+            difficulty: {
+              ...forDay(content.difficulty, 1),
+              shiftSeconds: 3600,
+              maxGuests: 1,
+              patience: 3000,
+              spawnInterval: [9999, 9999],
+            },
+            menu: ['burger'],
+            newToday: [],
+            fixedOrder: TUTORIAL_ORDER,
+          }
+        : {
+            day,
+            difficulty: forDay(content.difficulty, day),
+            menu: forDay(content.menu, day).recipes,
+            newToday: forDay(content.menu, day).recipes.filter(
+              (r) => day > 1 && !forDay(content.menu, day - 1).recipes.includes(r),
+            ),
+          };
     this.state = {
       time: 0,
       nextUid: 1,
@@ -56,9 +85,9 @@ export class World {
       stations: Object.fromEntries(content.stations.map((s) => [s.id, []])),
       guests: [],
       nextGuestId: 1,
-      spawnIn: FIRST_GUEST_AFTER,
+      spawnIn: day === 0 ? 1 : FIRST_GUEST_AFTER,
       score: 0,
-      stats: { served: 0, lost: 0, burnt: 0, wasted: 0 },
+      stats: { served: 0, lost: 0, burnt: 0, wasted: 0, tips: 0 },
       shiftOver: false,
       ended: false,
     };

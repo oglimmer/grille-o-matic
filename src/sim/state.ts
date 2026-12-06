@@ -102,7 +102,7 @@ export interface State {
   nextGuestId: number;
   spawnIn: number;
   score: number;
-  stats: { served: number; lost: number; burnt: number; wasted: number };
+  stats: { served: number; lost: number; burnt: number; wasted: number; tips: number };
   /** No new guests after the shift time; the last guests can still be served. */
   shiftOver: boolean;
   ended: boolean;

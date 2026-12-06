@@ -119,13 +119,17 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
 
     // Rest pose of the moving part, and its current motion value (0..1, damped).
     const rest = part && { pos: part.position.clone(), rot: part.rotation.clone() };
-    return { st, ring, items, sig: '', part, rest, k: 0 };
+    return { st, ring, items, sig: '', part, rest, k: 0, label: label.element };
   });
 
   let time = 0;
   return {
     hitVolumes,
     occluders,
+    /** Make one station's label glow (tutorial); null clears it. */
+    highlight(id: string | null) {
+      for (const v of views) v.label.classList.toggle('hint', v.st.id === id);
+    },
     sync(s: State, dt: number) {
       time += dt;
       const r = s.robot.current;

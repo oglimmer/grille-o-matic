@@ -220,10 +220,14 @@ Initial menu: burger, fries, hot dog, pizza (oven), soup (pot), soda (coke/sprit
 - **Accept:** 5 guests at once, readable orders, no animation glitches
 
 ### M6 — Game layer and polish
-- [ ] Day structure: day intro, shift timer, end-of-day summary (served, lost, burnt, tips)
-- [ ] Difficulty curve from `difficulty.json` (more guests, bigger orders, less patience, new dishes unlocked)
+- [x] Day structure: day intro, shift timer, end-of-day summary (served, lost, burnt, tips)
+  - Intro card (`panels.intro`) pauses the sim until Start / Enter / Space; it names the dishes new today.
+- [x] Difficulty curve from `difficulty.json` (more guests, bigger orders, less patience, new dishes unlocked)
+  - Already in `data/difficulty.json` + `data/menu.json` since M1 (days 1–4; later days reuse day 4). Tuning waits for playtests.
 - [ ] Main menu, pause, settings (volume, camera sensitivity, quality preset)
-- [ ] Tutorial day: guided first burger
+  - Pause done (Esc / P; Esc first closes an open station menu). Main menu and settings still open.
+- [x] Tutorial day: guided first burger
+  - Day 0 (`?day=0`; the default until finished once, flag `kr.tutorialDone` in localStorage): one guest, burger + ketchup. `ui/tutorial.ts` shows one step at a time from the game state and makes the station label glow; a burnt patty gets its own step. `tests/tutorial.test.ts` plays it through.
 - [ ] Quality presets (shadows, FX density, pixel ratio)
 - [ ] Persist the best scores in localStorage (wrapped in try/catch)
 - [ ] Deploy: static build in a container image → K3s (ingress + TLS)

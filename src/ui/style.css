@@ -287,6 +287,10 @@ body {
   font-size: 28px;
   font-weight: 700;
 }
+#summary .new {
+  color: #fbbf24;
+}
+#summary button,
 #summary a {
   display: inline-block;
   margin: 0 6px;
@@ -295,7 +299,10 @@ body {
   color: #111827;
   border-radius: 8px;
   text-decoration: none;
+  font: inherit;
   font-weight: 700;
+  border: 0;
+  cursor: pointer;
 }
 .chip.movable {
   cursor: pointer;
@@ -303,4 +310,35 @@ body {
 }
 .chip.movable:hover {
   background: #78350f;
+}
+
+#tutorial {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 520px;
+  padding: 10px 16px;
+  background: #fbbf24;
+  color: #111827;
+  border-radius: 10px;
+  font-size: 15px;
+  box-shadow: 0 4px 16px #0006;
+}
+#tutorial small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.station-label.hint {
+  background: #fbbf24;
+  color: #111827;
+  font-weight: 700;
+  animation: hint 0.8s ease-in-out infinite alternate;
+}
+/* `scale`, not `transform`: CSS2DRenderer positions labels with an inline transform. */
+@keyframes hint {
+  to {
+    scale: 1.35;
+  }
 }

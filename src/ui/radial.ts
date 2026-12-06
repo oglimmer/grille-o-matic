@@ -13,7 +13,11 @@ export function createRadial(world: World, onError: (msg: string) => void) {
     el.replaceChildren();
   };
   el.addEventListener('click', (e) => e.target === el && close());
-  window.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || el.hidden) return;
+    close();
+    e.stopImmediatePropagation(); // Esc closes the menu only; it does not also pause (main.ts)
+  });
 
   const button = (text: string, x: number, y: number, cls: string) => {
     const b = document.createElement('button');

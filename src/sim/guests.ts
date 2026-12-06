@@ -38,6 +38,7 @@ export const intBetween = (rng: Rng, [a, b]: [number, number]) =>
 const pick = <T>(rng: Rng, xs: T[]): T => xs[Math.floor(rng() * xs.length)] as T;
 
 export function makeOrder(db: Db, day: DayRules, rng: Rng): Order {
+  if (day.fixedOrder) return structuredClone(day.fixedOrder);
   const recipes = day.menu.map((id) => db.recipe.get(id)).filter((r) => r !== undefined);
   const dishes = recipes.filter((r) => r.kind === 'dish');
   const drinks = recipes.filter((r) => r.kind === 'drink');

@@ -70,19 +70,50 @@ export function createPanels(world: World) {
     setTimeout(() => t.remove(), 3500);
   }
 
+  /** Day intro card; the game waits until the player starts (button, Enter or Space). */
+  function intro(onStart: () => void) {
+    const d = world.day;
+    const el = document.createElement('div');
+    el.id = 'summary';
+    const fresh = d.newToday.length
+      ? `<p class="new">New today: <b>${d.newToday.map((r) => esc(recipeName(r))).join(', ')}</b></p>`
+      : '';
+    const body =
+      d.day === 0
+        ? `<h2>Tutorial</h2><p>Cook one burger for one guest.</p>
+      <p>The yellow box at the top tells you each step.</p>`
+        : `<h2>Day ${d.day}</h2>
+      <p>Shift ${Math.round(d.difficulty.shiftSeconds / 60)} min · up to ${d.difficulty.maxGuests} guests at once</p>
+      <p>Menu: ${d.menu.map((r) => esc(recipeName(r))).join(', ')}</p>${fresh}`;
+    el.innerHTML = `<div class="card">${body}
+      <p><button>${d.day === 0 ? 'Start' : 'Start the shift'}</button></p></div>`;
+    const start = () => {
+      el.remove();
+      removeEventListener('keydown', key);
+      onStart();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') start();
+    };
+    el.querySelector('button')!.addEventListener('click', start);
+    addEventListener('keydown', key);
+    document.body.append(el);
+  }
+
   function summary() {
     const s = world.state;
     const el = document.createElement('div');
     el.id = 'summary';
     el.innerHTML = `<div class="card"><h2>Day ${world.day.day} done</h2>
       <p class="big">Score ${s.score}</p>
-      <p>Served ${s.stats.served} · Lost ${s.stats.lost} · Burnt ${s.stats.burnt} · Wasted ${s.stats.wasted}</p>
+      <p>Served ${s.stats.served} · Tips ${s.stats.tips} · Lost ${s.stats.lost} · Burnt ${s.stats.burnt} · Wasted ${s.stats.wasted}</p>
       <p><a href="?day=${world.day.day}">Play again</a> <a href="?day=${world.day.day + 1}">Next day</a></p></div>`;
     document.body.append(el);
   }
 
   return {
     toast,
+    intro,
     setFree: setHelp,
     onEvent(e: SimEvent) {
       if (e.type === 'commandFailed')
