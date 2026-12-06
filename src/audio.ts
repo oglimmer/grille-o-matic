@@ -1,6 +1,7 @@
 // Game sounds (PLAN M4), made with Web Audio: no sound files to source or license.
 // Loops: sizzle (pans), fryer. One-shots: chop, door, dispenser, clack (every other action), bell (new order),
-// ding (food ready), alarm (food burnt). The browser only allows sound after a click; M mutes.
+// ding (food ready), alarm (food burnt), plus the music file. The browser only allows sound after a click; M mutes.
+import musicUrl from '../assets/music/theme.m4a?url';
 import type { Db } from './sim/items';
 import type { SimEvent, State } from './sim/state';
 
@@ -24,6 +25,23 @@ export function createAudio(db: Db) {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     sizzle = loop('highpass', 3000, 1);
     fryer = loop('bandpass', 700, 3);
+    void music(ctx);
+  }
+
+  /** Background music (Oli's track), looped under the game sounds; fetched after the first click. */
+  async function music(c: AudioContext) {
+    try {
+      const buf = await c.decodeAudioData(await (await fetch(musicUrl)).arrayBuffer());
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const g = c.createGain();
+      g.gain.value = 0.35; // the track is loud (-19.6 LUFS): keep it under the kitchen sounds
+      src.connect(g).connect(master);
+      src.start();
+    } catch (e) {
+      console.warn('music failed', e); // the game works without it
+    }
   }
   addEventListener('pointerdown', start);
   addEventListener('keydown', (e) => {

@@ -53,16 +53,25 @@ const toggleFree = () => {
   cam.setFree(!cam.free);
   panels.setFree(cam.free);
 };
-setupPicking(view.camera, view.renderer.domElement, stations.hitVolumes, radial.open, (x, z) => {
-  if (!cam.free) return;
-  const err = world.goto(x, z);
-  if (err) panels.toast(`Can't drive (${err})`, 'bad');
-});
+setupPicking(
+  view.camera,
+  view.renderer.domElement,
+  stations.pickTiers,
+  radial.open,
+  (x, z) => {
+    if (!cam.free) return;
+    const err = world.goto(x, z);
+    if (err) panels.toast(`Can't drive (${err})`, 'bad');
+  },
+  stations.hover,
+);
 document.addEventListener('click', (e) => {
   if ((e.target as HTMLElement).closest('[data-free]')) toggleFree();
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'f' || e.key === 'F') toggleFree();
+  // L: hide / show the station names (the tutorial's glowing name stays).
+  if (e.key === 'l' || e.key === 'L') document.body.classList.toggle('no-station-labels');
   if (e.key !== 'Tab' || cam.free) return;
   e.preventDefault();
   cam.toggleOverview();

@@ -57,10 +57,15 @@ const VARIANT_COLORS: Record<string, number> = {
 
 export const variantColor = (v?: string | null) => (v ? VARIANT_COLORS[v] : undefined) ?? 0xffffff;
 
+const HOVER_GLOW = 0x9a5a00;
+
 export const stationTitle = (id: string) =>
   id.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
+  // Picking, in two tiers: the visible meshes first (you click what you see), then a tight box
+  // around each station as a small safety margin for gaps and thin parts.
+  const pickMeshes: THREE.Mesh[] = [];
   const hitVolumes: THREE.Mesh[] = [];
   const occluders: THREE.Mesh[] = [];
   const views = db.content.stations.map((st) => {
@@ -72,6 +77,7 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
 
     const model = models.get(MODEL[st.type]);
     let part: THREE.Object3D | undefined;
+    let glow: THREE.MeshStandardMaterial[];
     if (model) {
       const { root, meshes } = cloneModel(model);
       const tint = st.variant ? VARIANT_COLORS[st.variant] : undefined;
@@ -79,6 +85,8 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
         for (const m of meshes) tintSaturated(m.material as THREE.MeshStandardMaterial, tint);
       g.add(root);
       occluders.push(...meshes);
+      pickMeshes.push(...meshes);
+      glow = meshes.map((m) => m.material as THREE.MeshStandardMaterial);
       const name = PART[st.type];
       part = name ? root.getObjectByName(name) : undefined;
     } else {
@@ -90,22 +98,29 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
         }),
       );
       body.position.y = look.h / 2;
+      glow = [body.material];
       g.add(body);
       occluders.push(body);
+      pickMeshes.push(body);
     }
+    g.traverse((o) => (o.userData.stationId = st.id));
 
-    // Generous invisible click target.
+    // Invisible margin box: the station's own bounds plus 8 cm (the old 2 m tall box stole clicks
+    // from the stations behind it in the high default view).
+    g.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(g).expandByScalar(0.08);
+    const size = bounds.getSize(new THREE.Vector3());
     const hit = new THREE.Mesh(
-      new THREE.BoxGeometry(1.3, Math.max(2, look.h + 0.6), 1.5),
+      new THREE.BoxGeometry(size.x, size.y, size.z),
       new THREE.MeshBasicMaterial({ visible: false }),
     );
-    hit.position.set(0, Math.max(1, look.h / 2 + 0.3), 0.2);
+    bounds.getCenter(hit.position);
     hit.userData.stationId = st.id;
-    g.add(hit);
+    scene.add(hit);
     hitVolumes.push(hit);
 
     const label = makeLabel('station-label', stationTitle(st.id));
-    label.position.set(0, look.h + 0.45, 0);
+    label.position.set(0, look.h / 2, 0.2); // the middle of the station, inside its click box
     g.add(label);
 
     const ring = makeLabel('ring');
@@ -119,16 +134,25 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
 
     // Rest pose of the moving part, and its current motion value (0..1, damped).
     const rest = part && { pos: part.position.clone(), rot: part.rotation.clone() };
-    return { st, ring, items, sig: '', part, rest, k: 0, label: label.element };
+    return { st, ring, items, sig: '', part, rest, k: 0, label: label.element, glow };
   });
 
   let time = 0;
   return {
-    hitVolumes,
+    /** Pick tiers for setupPicking: exact meshes first, then the margin boxes. */
+    pickTiers: [pickMeshes, hitVolumes],
     occluders,
     /** Make one station's label glow (tutorial); null clears it. */
     highlight(id: string | null) {
       for (const v of views) v.label.classList.toggle('hint', v.st.id === id);
+    },
+    /** Warm glow on the station under the mouse (null: none). Each station has its own material copies. */
+    hover(id: string | null) {
+      for (const v of views)
+        for (const m of v.glow) {
+          m.emissive.setHex(v.st.id === id ? HOVER_GLOW : 0x000000);
+          m.emissiveIntensity = 1;
+        }
     },
     sync(s: State, dt: number) {
       time += dt;

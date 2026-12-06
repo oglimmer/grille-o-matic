@@ -34,7 +34,7 @@ export function createPanels(world: World) {
       (free
         ? 'Click the floor to drive · drag: turn · wheel: zoom · right drag: move camera'
         : 'Click a station to give the robot a command · <b>Tab</b>: overview') +
-        ` · <b>M</b>: sound · <button data-free>${free ? 'Back to follow mode' : 'Free mode'} (F)</button>`,
+        ` · <b>L</b>: names · <b>M</b>: sound · <button data-free>${free ? 'Back to follow mode' : 'Free mode'} (F)</button>`,
     );
   setHelp(false);
 

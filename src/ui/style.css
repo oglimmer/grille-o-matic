@@ -8,6 +8,8 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* CSS2DRenderer sets a z-index on every label: keep those inside this layer, under the cards. */
+  isolation: isolate;
 }
 .muted {
   color: #9ca3af;
@@ -334,12 +336,12 @@ body {
   background: #fbbf24;
   color: #111827;
   font-weight: 700;
-  animation: hint 0.8s ease-in-out infinite alternate;
+  animation: hint 1.2s ease-in-out infinite alternate;
 }
 /* `scale`, not `transform`: CSS2DRenderer positions labels with an inline transform. */
 @keyframes hint {
   to {
-    scale: 1.35;
+    scale: 1.08;
   }
 }
 
@@ -368,4 +370,8 @@ body {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+}
+
+.no-station-labels .station-label:not(.hint) {
+  display: none;
 }
