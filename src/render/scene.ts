@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import diningFloor from '../../assets/textures/dining_floor.webp?url';
 import kitchenFloor from '../../assets/textures/kitchen_floor.webp?url';
 import kitchenWall from '../../assets/textures/kitchen_wall.webp?url';
+import { TABLES } from '../sim/guests';
 import { cloneModel, type Models } from './models';
 
 /** Renderer, camera, lights and the room: kitchen floor (12 m x 8 m), walls, front counter, dining floor. */
@@ -102,9 +103,9 @@ export function createScene(container: HTMLElement) {
 export function dressDining(scene: THREE.Scene, models: Models) {
   const table = models.get('table_set');
   if (!table) return;
-  for (const x of [-5.2, -3.2, -1.2]) {
+  for (const [x, z] of TABLES) {
     const { root } = cloneModel(table);
-    root.position.set(x, 0, 6.9);
+    root.position.set(x, 0, z);
     scene.add(root);
   }
 }

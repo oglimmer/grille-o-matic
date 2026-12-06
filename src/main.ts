@@ -22,7 +22,7 @@ const models = await loadModels();
 const stations = createStationViews(view.scene, world.db, models);
 dressDining(view.scene, models);
 const robot = createRobotView(view.scene, world.db, models);
-const guests = createGuestViews(view.scene);
+const guests = createGuestViews(view.scene, models);
 const fx = createFx(view.scene, world.db);
 const audio = createAudio(world.db);
 const cam = createCameraRig(view.camera, stations.occluders, view.renderer.domElement);
@@ -62,7 +62,7 @@ view.renderer.setAnimationLoop((now) => {
   robot.sync(world.state, dt, world.lag);
   fx.sync(world.state, dt);
   audio.sync(world.state, dt);
-  guests.sync(world.state);
+  guests.sync(world.state, dt);
   cam.update(world, dt, robot.root.position);
   panels.sync();
   view.render();

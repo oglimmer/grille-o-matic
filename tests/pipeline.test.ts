@@ -22,3 +22,11 @@ describe('tripo taskBody', () => {
     expect(b).toEqual({ ...DEFAULT_TASK, face_limit: 20000, pbr: false, input: 'tok' });
   });
 });
+
+describe('tripo rig cost', () => {
+  it('counts the skeleton and each animation', async () => {
+    const { rigCost } = await import('../pipeline/tripo');
+    expect(rigCost(undefined)).toBe(0);
+    expect(rigCost({ animations: ['a', 'b', 'c', 'd'] })).toBe(65);
+  });
+});

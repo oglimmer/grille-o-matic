@@ -1,5 +1,6 @@
 import type { Db } from './items';
 import { itemLabel, newItem } from './items';
+import { afterServe } from './guests';
 import { scoreTray } from './orders';
 import { clampToFloor, pathLength } from './pathing';
 import type { Command, Emit, ItemInst, State } from './state';
@@ -106,7 +107,7 @@ export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string 
       const result = scoreTray(db, g.order, r.tray, s.time, g.patience / g.patienceMax);
       s.score += result.total;
       s.stats.served++;
-      g.phase = 'leaving';
+      afterServe(s, g);
       r.tray = null;
       emit({ type: 'orderServed', guest: g, result });
       return null;

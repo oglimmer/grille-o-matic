@@ -211,9 +211,12 @@ Initial menu: burger, fries, hot dog, pizza (oven), soup (pot), soda (coke/sprit
 - Free mode (Oli, 2026-12-06): F or the help-bar button toggles; click the floor to drive (`World.goto`, clamped to `FREE_AREA`), OrbitControls camera. Station menus work in both modes.
 
 ### M5 — Guests
-- [ ] 4–6 guest variants: Tripo image → 3D → auto-rig → animation presets (walk, idle, talk/order, impatient, sit/eat); in-place clips with root motion done in code
-- [ ] `guestView.ts`: AnimationMixer, crossfades, speech bubble with order icons, patience ring
-- [ ] Dining area: seats, guests sit and eat after being served, then leave
+- [x] 4–6 guest variants: Tripo image → 3D → auto-rig → animation presets (walk, idle, talk/order, impatient, sit/eat); in-place clips with root motion done in code
+  - 4 guests (office, kid, elder, worker), `rig:` in the prompt file, `npm run tripo` chains 3D → rig (v1.0, the only version with sit/wait) → 4 clips: idle, walk, sit, wait. 95 credits each. No talk/eat presets exist: ordering = idle + bubble, eating = sit + 😋. Review: `dev/guests.html`.
+- [x] `guestView.ts`: AnimationMixer, crossfades, speech bubble with order icons, patience ring
+  - Patience is the bar under the guest number (kept from M1), not a ring.
+- [x] Dining area: seats, guests sit and eat after being served, then leave
+  - `SEATS` / `AISLE_Z` in `sim/guests.ts`; guests walk an aisle so they never cross a table; no free seat → they leave. Review: `dev/dining.html`.
 - **Accept:** 5 guests at once, readable orders, no animation glitches
 
 ### M6 — Game layer and polish

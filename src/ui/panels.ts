@@ -2,6 +2,7 @@ import { colorOf } from '../render/assets';
 import { stationTitle } from '../render/stationViews';
 import { itemLabel, nameOf, visualOf } from '../sim/items';
 import type { ItemInst, SimEvent } from '../sim/state';
+import { atCounter } from '../sim/guests';
 import type { World } from '../sim/world';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -116,7 +117,7 @@ export function createPanels(world: World) {
       orders.set(
         '<h3>Orders</h3>' +
           (s.guests
-            .filter((g) => g.phase !== 'leaving')
+            .filter(atCounter)
             .map((g) => {
               const k = g.patience / g.patienceMax;
               const lines = g.order.dishes.map(

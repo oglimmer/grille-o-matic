@@ -23,7 +23,9 @@ export async function loadModels(): Promise<Models> {
       const url = urls[`/assets/${m.file}`];
       if (!url) return console.warn(`model ${id}: ${m.file} not found`);
       try {
-        out.set(id, (await loader.loadAsync(url)).scene);
+        const gltf = await loader.loadAsync(url);
+        gltf.scene.animations = gltf.animations; // rigged characters (guests) keep their clips here
+        out.set(id, gltf.scene);
       } catch (e) {
         console.warn(`model ${id} failed`, e);
       }

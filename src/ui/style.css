@@ -168,6 +168,25 @@ body {
   margin-top: 2px;
   background: linear-gradient(90deg, #22c55e calc(var(--k) * 100%), #4b5563 0);
 }
+.guest-label .bubble {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 3px 6px;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 18px;
+  line-height: 1;
+}
+.guest-label .bubble s {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 1px;
+  border-radius: 50%;
+  border: 1px solid #0003;
+  vertical-align: top;
+}
 .guest-label.leaving {
   opacity: 0.4;
 }

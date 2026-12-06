@@ -1,7 +1,11 @@
 id: guest_office
 refs: [assets/concept/style/guests.png]
 prompt: >-
-  Generate one square 1:1 image. Stylized toy-like 3D render of the tall office worker guest from the reference image,
-  same toy-like style as the reference image. One object only, isolated on a neutral light grey background,
-  front view, standing in an A-pose with arms slightly away from the body, full body in frame. Soft rounded low-poly shapes, clean PBR materials,
-  soft studio light, no shadows, no text, no logos.
+  Generate one square 1:1 image. Stylized toy-like 3D render of the tall office worker guest from the reference image, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, front view, standing in an A-pose with arms slightly away from the body, full body in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+rig:
+  animations:
+    - preset:biped:idle
+    - preset:biped:walk
+    - preset:biped:sit
+    - preset:biped:wait
+budget_tris: 8000

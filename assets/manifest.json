@@ -15,6 +15,22 @@
     "file": "models/fryer.glb",
     "tris": 9997
   },
+  "guest_elder": {
+    "file": "models/guest_elder.glb",
+    "tris": 7996
+  },
+  "guest_kid": {
+    "file": "models/guest_kid.glb",
+    "tris": 8000
+  },
+  "guest_office": {
+    "file": "models/guest_office.glb",
+    "tris": 8000
+  },
+  "guest_worker": {
+    "file": "models/guest_worker.glb",
+    "tris": 8000
+  },
   "oven": {
     "file": "models/oven.glb",
     "tris": 9998

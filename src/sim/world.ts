@@ -1,5 +1,5 @@
 import type { Content } from './content';
-import { stepGuests, type Rng } from './guests';
+import { atCounter, stepGuests, type Rng } from './guests';
 import { itemLabel, makeDb, nameOf, type Db } from './items';
 import { clampToFloor } from './pathing';
 import { applyAction, stepRobot } from './robot';
@@ -181,7 +181,7 @@ export class World {
       } else if (action === 'fill') {
         add({ ...station, action, label: `Fill glass: ${st.variant}` });
       } else if (action === 'serve') {
-        for (const g of pred.guests.filter((g) => g.phase !== 'leaving'))
+        for (const g of pred.guests.filter(atCounter))
           add({ ...station, action, guest: g.id, label: `Serve guest #${g.id}` });
       } else if (action === 'clear') {
         add({ ...station, action, label: 'Empty the tray' });

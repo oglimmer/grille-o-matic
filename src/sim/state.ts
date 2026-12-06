@@ -69,12 +69,18 @@ export interface Order {
 export interface Guest {
   id: number;
   order: Order;
-  phase: 'arriving' | 'waiting' | 'leaving';
+  /** seating → eating: after being served, at a dining table (SEATS), if one is free. */
+  phase: 'arriving' | 'waiting' | 'seating' | 'eating' | 'leaving';
   x: number;
   z: number;
   spot: number;
   patience: number;
   patienceMax: number;
+  seat?: number;
+  /** Index of the next waypoint on the way to or from a seat. */
+  leg?: number;
+  /** eating: seconds left. */
+  eatLeft?: number;
 }
 
 export interface ServeResult {
