@@ -15,19 +15,26 @@ const urls = import.meta.glob('/assets/models/*.glb', {
 export type Models = Map<string, THREE.Object3D>;
 
 /** Loads every model in the manifest. A missing or broken one is skipped: the caller draws a box. */
-export async function loadModels(): Promise<Models> {
+export async function loadModels(
+  onProgress?: (done: number, total: number) => void,
+): Promise<Models> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const out: Models = new Map();
+  const entries = Object.entries(manifest as Manifest);
+  let done = 0;
+  const tick = () => onProgress?.(++done, entries.length);
   await Promise.all(
-    Object.entries(manifest as Manifest).map(async ([id, m]) => {
+    entries.map(async ([id, m]) => {
       const url = urls[`/assets/${m.file}`];
-      if (!url) return console.warn(`model ${id}: ${m.file} not found`);
       try {
+        if (!url) return console.warn(`model ${id}: ${m.file} not found`);
         const gltf = await loader.loadAsync(url);
         gltf.scene.animations = gltf.animations; // rigged characters (guests) keep their clips here
         out.set(id, gltf.scene);
       } catch (e) {
         console.warn(`model ${id} failed`, e);
+      } finally {
+        tick();
       }
     }),
   );

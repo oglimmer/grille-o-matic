@@ -1,4 +1,4 @@
-# Kitchen Robot — Implementation Plan
+# Grille-O-Matic — Implementation Plan
 
 A 3D browser game. The player commands a kitchen robot in a fast-food restaurant: up to 5 guests order food, and the robot prepares, cooks and assembles each meal on a tray, then delivers it.
 
@@ -233,6 +233,7 @@ Initial menu: burger, fries, hot dog, pizza (oven), soup (pot), soda (coke/sprit
 - [x] Persist the best scores in localStorage (wrapped in try/catch)
   - `kr.best` per day; the summary says "New best!"; the menu shows each day's best and unlocks the next day.
 - [ ] Deploy: static build in a container image → K3s (ingress + TLS)
+  - Helm chart `helm/grille-o-matic`, `Dockerfile` (nginx-unprivileged), `nginx.conf`, `./oglimmer.sh build|helm` (same pattern as space-taxi).
 - **Accept:** a new player gets through the tutorial and day 1 without help; Lighthouse performance score of 80 or more on desktop
 
 ---

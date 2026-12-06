@@ -1,4 +1,4 @@
-# CLAUDE.md — Kitchen Robot game
+# CLAUDE.md — Grille-O-Matic game
 
 3D browser game: the player commands a robot in a fast-food kitchen to cook orders for up to 5 guests. Three.js + TypeScript + Vite. Concept art comes from Seedream and 3D models from Tripo 3D, both through scripts in `pipeline/`.
 

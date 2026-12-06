@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kitchen Robot</title>
+    <title>Grille-O-Matic</title>
     <style>
       html,
       body {
@@ -15,9 +15,80 @@
       canvas {
         display: block;
       }
+      /* Loading screen: plain HTML so it shows before the game code runs; main.ts fills the bar and fades it. */
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: radial-gradient(circle at 50% 40%, #3a2a22, #1d1f24 70%);
+        color: #fde7c8;
+        font-family: ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+        transition: opacity 0.6s;
+      }
+      #loading.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loading img {
+        width: min(260px, 45vmin);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 6px #f97316,
+          0 12px 40px #0008;
+        animation: bob 1.2s ease-in-out infinite alternate;
+      }
+      #loading h1 {
+        margin: 0;
+        font-size: clamp(36px, 8vmin, 72px);
+        font-weight: 900;
+        letter-spacing: 1px;
+        color: #fb923c;
+        text-shadow:
+          0 4px 0 #9a3412,
+          0 8px 20px #0009;
+      }
+      #loading p {
+        margin: 0;
+        opacity: 0.8;
+      }
+      #loading .bar {
+        width: min(320px, 70vw);
+        height: 12px;
+        border-radius: 6px;
+        background: #0006;
+        overflow: hidden;
+      }
+      #loading .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #fbbf24, #f97316);
+        transition: width 0.2s;
+      }
+      @keyframes bob {
+        to {
+          transform: translateY(-10px) rotate(2deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loading img {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>
+    <div id="loading" role="status" aria-live="polite">
+      <img src="/loading.webp" alt="" />
+      <h1>Grille-O-Matic</h1>
+      <div class="bar"><i></i></div>
+      <p>Warming up the grill…</p>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

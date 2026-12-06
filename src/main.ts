@@ -23,7 +23,11 @@ const day = asked !== null ? Math.max(0, Math.floor(Number(asked)) || 0) : 1;
 const world = new World(loadContent(), day, Date.now() % 2 ** 31);
 
 const view = createScene(document.body);
-const models = await loadModels();
+const loading = document.getElementById('loading');
+const models = await loadModels((done, total) => {
+  const bar = loading?.querySelector<HTMLElement>('.bar i');
+  if (bar) bar.style.width = `${(done / total) * 100}%`;
+});
 const stations = createStationViews(view.scene, world.db, models);
 dressDining(view.scene, models);
 const robot = createRobotView(view.scene, world.db, models);
@@ -87,6 +91,9 @@ pauseCard.addEventListener('click', (e) => e.target === pauseCard && togglePause
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
 });
+
+loading?.classList.add('done');
+setTimeout(() => loading?.remove(), 700);
 
 let last = performance.now();
 view.renderer.setAnimationLoop((now) => {

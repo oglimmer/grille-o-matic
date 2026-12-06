@@ -1,0 +1,4 @@
+# Allow-list: the image needs only the build output and the nginx config (keeps .env and raw assets out).
+*
+!dist
+!nginx.conf

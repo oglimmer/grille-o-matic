@@ -1,0 +1,6 @@
+apiVersion: v2
+name: grille-o-matic
+description: Grille-O-Matic 3D browser cooking game (static site, one nginx pod)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

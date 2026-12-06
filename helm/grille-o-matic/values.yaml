@@ -1,0 +1,25 @@
+# Static site served by unprivileged nginx. No database, no secrets, no volume (scores live in the browser).
+image:
+  repository: registry.oglimmer.com/grille-o-matic
+  pullPolicy: Always
+  tag: latest
+
+imagePullSecrets:
+  - name: oglimmerregistrykey
+
+port: 8080
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 64Mi
+  requests:
+    cpu: 5m
+    memory: 16Mi
+
+ingress:
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: "oglimmer-com-dns"
+  host: grille.oglimmer.com
+  tlsSecretName: tls-grille-ingress-dns

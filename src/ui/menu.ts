@@ -15,7 +15,7 @@ export function showMenu(settings: Settings, apply: (s: Settings) => void) {
     `<a href="?day=${d}">${name}${best[d] !== undefined ? `<small>best ${best[d]}</small>` : ''}</a>`;
   const el = document.createElement('div');
   el.id = 'summary';
-  el.innerHTML = `<div class="card menu"><h1>Kitchen Robot</h1>
+  el.innerHTML = `<div class="card menu"><h1>Grille-O-Matic</h1>
     <p class="days">${tutorialDone() ? '' : day(0, 'Tutorial')}${Array.from(
       { length: last },
       (_, i) => day(i + 1, `Day ${i + 1}`),
