@@ -32,10 +32,10 @@ export function createPanels(world: World) {
   const setHelp = (free: boolean) =>
     help.set(
       (free
-        ? 'Click the floor to drive · drag: turn · wheel: zoom · right drag: move camera'
-        : 'Click a station to give the robot a command') +
+        ? '<span class="tip">Click the floor to drive · drag: turn · wheel: zoom · right drag: move camera · </span>'
+        : '<span class="tip">Click a station to give the robot a command · </span>') +
         // Each button sends its key, so touch screens can do all the keyboard does.
-        ` · ${free ? '' : '<button data-key="Tab">View (Tab)</button> '}<button data-key="l">Names (L)</button> <button data-key="m">Sound (M)</button> <button data-key="r">Recipes (R)</button> <button data-key="f">${free ? 'Back to follow mode' : 'Free mode'} (F)</button> <button data-key="p">Pause (P)</button>`,
+        `${free ? '' : '<button data-key="Tab">View <kbd>(Tab)</kbd></button> '}<button data-key="l">Names <kbd>(L)</kbd></button> <button data-key="m">Sound <kbd>(M)</kbd></button> <button data-key="r">Recipes <kbd>(R)</kbd></button> <button data-key="f">${free ? 'Follow' : 'Free'} <kbd>(F)</kbd></button> <button data-key="p">Pause <kbd>(P)</kbd></button>`,
     );
   setHelp(false);
 

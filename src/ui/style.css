@@ -427,3 +427,68 @@ canvas {
   -webkit-user-select: none;
   user-select: none;
 }
+#help kbd {
+  font: inherit;
+}
+
+/* Phones sideways: smaller boxes, no tip text, the button row stays clear of the robot strip. */
+@media (max-height: 500px) {
+  body {
+    font-size: 12px;
+  }
+  #hud,
+  #orders,
+  #inventory,
+  #queue,
+  #help {
+    padding: 4px 8px;
+  }
+  #hud {
+    top: 6px;
+    left: 6px;
+  }
+  #orders {
+    top: 6px;
+    right: 6px;
+    width: 160px;
+    max-height: calc(100vh - 56px);
+  }
+  #orders h3 {
+    display: none;
+  }
+  #inventory {
+    bottom: 48px;
+    left: 6px;
+  }
+  #queue {
+    bottom: 6px;
+    left: 6px;
+    max-width: calc(100vw - 330px);
+    overflow-x: auto;
+  }
+  #help {
+    bottom: 6px;
+    right: 6px;
+  }
+  #help .tip,
+  #help kbd {
+    display: none;
+  }
+  #help button {
+    padding: 6px 8px;
+  }
+}
+
+/* Phones upright: the kitchen does not fit, so ask to turn the phone. */
+@media (orientation: portrait) and (max-width: 600px) {
+  body::after {
+    content: '↻ Please turn your phone sideways';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: #111827;
+    font-size: 20px;
+  }
+}

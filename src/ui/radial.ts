@@ -36,7 +36,7 @@ export function createRadial(world: World, onError: (msg: string) => void) {
     const opts = world.options(stationId);
     // Long lists (fridge, pantry) as a grid of 4 columns from the click point down, like shelves.
     const grid = opts.length > GRID_FROM;
-    const R = grid ? 0 : Math.max(115, opts.length * 24);
+    const R = grid ? 0 : Math.min(Math.max(115, opts.length * 24), (innerHeight - 100) / 2); // fits small phones
     const rowsBelow = grid ? 50 * Math.ceil(opts.length / 4) : 0;
     const cx = Math.min(
       Math.max(x, R + (grid ? 350 : 110)),
