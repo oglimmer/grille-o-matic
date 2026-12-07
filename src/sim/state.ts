@@ -14,7 +14,7 @@ export interface ItemInst {
  * 'move' needs no station: the robot moves an item from its mini fridge onto its tray.
  * 'goto' needs no station: free mode, the robot drives to `to`.
  */
-export type Action = 'take' | 'put' | 'fill' | 'serve' | 'clear' | 'move' | 'goto';
+export type Action = 'take' | 'put' | 'fill' | 'serve' | 'clear' | 'toggle' | 'move' | 'goto';
 
 export interface Command {
   action: Action;
@@ -98,6 +98,8 @@ export interface State {
   nextUid: number;
   robot: RobotState;
   stations: Record<string, ItemInst[]>;
+  /** Which sauce set the dispensers give (the sauce switch flips it). */
+  sauceSet: number;
   guests: Guest[];
   nextGuestId: number;
   spawnIn: number;

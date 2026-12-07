@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/sim/content';
-import { newItem } from '../src/sim/items';
+import { newItem, prepSteps } from '../src/sim/items';
 import { scoreTray } from '../src/sim/orders';
 import type { Command, Guest, ItemInst, Tray } from '../src/sim/state';
 import { World } from '../src/sim/world';
@@ -35,29 +35,31 @@ const addGuest = (w: World, order: Guest['order']): Guest => {
 };
 
 describe('cooking and burning', () => {
-  it('a patty cooks after 8 s on the pan and burns 6 s later', () => {
+  it('a cut Hamburger fries after 6 s on the pan and burns 18 s later', () => {
     const w = quietWorld();
-    const patty = item(w, 'patty');
+    const patty = item(w, 'hamburger', 'cut');
     w.state.stations.pan_1!.push(patty);
-    run(w, 7.9);
-    expect(patty.state).toBe('raw');
+    run(w, 5.9);
+    expect(patty.state).toBe('cut');
     run(w, 0.2);
-    expect(patty.state).toBe('cooked');
-    run(w, 6);
+    expect(patty.state).toBe('fried');
+    run(w, 17.8);
+    expect(patty.state).toBe('fried');
+    run(w, 0.3);
     expect(patty.state).toBe('burnt');
     expect(w.state.stats.burnt).toBe(1);
   });
 
   it('nothing changes outside a station', () => {
     const w = quietWorld();
-    w.state.robot.fridge.push(item(w, 'patty'));
+    w.state.robot.fridge.push(item(w, 'hamburger'));
     run(w, 60);
     expect(w.state.robot.fridge[0]!.state).toBe('raw');
   });
 
-  it('the robot washes lettuce at the attended sink', () => {
+  it('the robot washes Salat at the attended sink', () => {
     const w = quietWorld();
-    const lettuce = item(w, 'lettuce');
+    const lettuce = item(w, 'salat');
     w.state.robot.fridge.push(lettuce);
     w.enqueue({ action: 'put', station: 'wash_table', uid: lettuce.uid });
     run(w, 10);
@@ -72,46 +74,61 @@ describe('recipe matching', () => {
     glass: item(w, 'glass', glass),
   });
 
-  it('a correct burger with sauce and drink pays price + tip', () => {
+  it('a correct hotdog with drink pays price + tip', () => {
     const w = quietWorld();
     const t = tray(
       w,
-      [item(w, 'bun'), item(w, 'patty', 'cooked'), item(w, 'ketchup'), item(w, 'tomato', 'cut')],
+      [item(w, 'broetchen', 'cut'), item(w, 'frankfurter', 'boiled'), item(w, 'senf')],
       'coke',
     );
     const r = scoreTray(
       w.db,
-      { dishes: [{ recipe: 'burger', extras: ['ketchup'] }], drink: 'soda_coke' },
+      { dishes: [{ recipe: 'hotdog', extras: [] }], drink: 'soda_coke' },
       t,
       0,
       1,
     );
-    expect(r).toMatchObject({ pay: 8, tip: 4, penalty: 0, total: 12, missing: [], wrong: [] });
+    expect(r).toMatchObject({ pay: 6, tip: 3, penalty: 0, total: 9, missing: [], wrong: [] });
   });
 
-  it('burnt patty, missing sauce and wrong drink are mistakes', () => {
+  it('BIG-Brunch needs two Brötchen', () => {
     const w = quietWorld();
-    const t = tray(w, [item(w, 'bun'), item(w, 'patty', 'burnt')], 'sprite');
+    const parts = [
+      item(w, 'broetchen', 'cut'),
+      item(w, 'roastbeef', 'cut'),
+      item(w, 'kaese', 'cut'),
+      item(w, 'tomate', 'cut'),
+      item(w, 'senf'),
+    ];
+    const order = { dishes: [{ recipe: 'big_brunch', extras: [] }], drink: null };
+    expect(scoreTray(w.db, order, tray(w, parts), 0, 0).missing).toEqual(['BIG-Brunch']);
+    const two = scoreTray(w.db, order, tray(w, [...parts, item(w, 'broetchen', 'cut')]), 0, 0);
+    expect(two).toMatchObject({ pay: 6, penalty: 0 });
+  });
+
+  it('burnt sausage, missing Senf and wrong drink are mistakes', () => {
+    const w = quietWorld();
+    const t = tray(w, [item(w, 'broetchen', 'cut'), item(w, 'frankfurter', 'burnt')], 'sprite');
     const r = scoreTray(
       w.db,
-      { dishes: [{ recipe: 'burger', extras: ['mayo'] }], drink: 'soda_coke' },
+      { dishes: [{ recipe: 'hotdog', extras: [] }], drink: 'soda_coke' },
       t,
       0,
       0.5,
     );
-    expect(r.missing).toEqual(['Burger', 'Coke']);
-    expect(r.wrong).toHaveLength(3); // bun, burnt patty, sprite
+    expect(r.missing).toEqual(['Hotdog', 'Coke']);
+    expect(r.wrong).toHaveLength(3); // Brötchen, burnt Frankfurter, sprite
     expect(r.total).toBe(0);
   });
 
   it('an item that left its station over 30 s ago is stale', () => {
     const w = quietWorld();
-    const fries = item(w, 'potato', 'fried');
+    const fries = item(w, 'pommes', 'deep-fried');
     fries.leftAt = 0;
     const r = scoreTray(
       w.db,
-      { dishes: [{ recipe: 'fries', extras: [] }], drink: null },
-      tray(w, [fries]),
+      { dishes: [{ recipe: 'frites_mayo', extras: [] }], drink: null },
+      tray(w, [fries, item(w, 'mayo')]),
       31,
       0,
     );
@@ -154,9 +171,9 @@ describe('command queue', () => {
 });
 
 describe('move to tray', () => {
-  it('moves a raw bun from the mini fridge onto the tray without driving', () => {
+  it('moves a raw Brötchen from the mini fridge onto the tray without driving', () => {
     const w = quietWorld();
-    const bun = item(w, 'bun');
+    const bun = item(w, 'broetchen');
     w.state.robot.fridge.push(bun);
     const cmd = { action: 'move' as const, station: '', uid: bun.uid };
     expect(w.check(cmd)).toMatch(/needs a tray/);
@@ -174,20 +191,37 @@ describe('move to tray', () => {
 describe('menu options', () => {
   it('counts queued commands: after a queued "take tray", sauce is offered', () => {
     const w = quietWorld();
-    expect(w.options('sauce_mayo')).toEqual([]);
+    expect(w.options('sauce_1')).toEqual([]);
     w.enqueue({ action: 'take', station: 'tray_dispenser' });
-    expect(w.options('sauce_mayo').map((c) => c.label)).toEqual(['Add mayo']);
+    expect(w.options('sauce_1').map((c) => c.label)).toEqual(['Add Mayo']);
+  });
+
+  it('the sauce switch flips every dispenser to its other sauce and back', () => {
+    const w = quietWorld();
+    const [toggle] = w.options('sauce_switch');
+    expect(toggle?.label).toBe('Switch to Weiße Soße, Jägersoße, Käsesoße');
+    w.enqueue({ action: 'take', station: 'tray_dispenser' });
+    w.enqueue(toggle!);
+    expect(w.options('sauce_2').map((c) => c.label)).toEqual(['Add Jägersoße']); // counts the queue
+    w.enqueue({ action: 'take', station: 'sauce_2' });
+    run(w, 20);
+    expect(w.state.robot.tray?.stack.map((i) => i.id)).toEqual(['jaegersosse']);
+    expect(w.options('sauce_switch')[0]?.label).toBe('Switch to Mayo, Ketchup, Senf');
   });
 
   it('offers only items that can go into the station', () => {
     const w = quietWorld();
-    w.state.robot.fridge.push(item(w, 'patty'), item(w, 'patty'), item(w, 'bun'));
-    expect(w.options('pan_1').map((c) => c.label)).toEqual(['Put patty (raw)']);
+    w.state.robot.fridge.push(
+      item(w, 'hamburger', 'cut'),
+      item(w, 'hamburger', 'cut'),
+      item(w, 'hamburger'),
+    );
+    expect(w.options('pan_1').map((c) => c.label)).toEqual(['Put Hamburger (cut)']);
   });
 
   it('the fridge offers nothing when the mini fridge is full', () => {
     const w = quietWorld();
-    for (let i = 0; i < 10; i++) w.state.robot.fridge.push(item(w, 'cheese'));
+    for (let i = 0; i < 10; i++) w.state.robot.fridge.push(item(w, 'kaese'));
     expect(w.options('fridge')).toEqual([]);
   });
 });
@@ -237,8 +271,48 @@ describe('free mode: goto', () => {
 describe('day rules', () => {
   it('names the dishes that are new today', () => {
     expect(new World(loadContent(), 1, 1).day.newToday).toEqual([]);
-    expect(new World(loadContent(), 2, 1).day.newToday).toEqual(['hotdog']);
-    expect(new World(loadContent(), 4, 1).day.newToday).toEqual(['pizza']);
+    expect(new World(loadContent(), 2, 1).day.newToday).toEqual([
+      'hotdog',
+      'ei_zwiebel_broetchen',
+      'gulasch_burger',
+      'hamburger_einfach',
+    ]);
+    expect(new World(loadContent(), 4, 1).day.newToday).toContain('herzhafter_brunch');
     expect(new World(loadContent(), 9, 1).day.newToday).toEqual([]); // past the data: same as day 4
+  });
+});
+
+describe('recipe book', () => {
+  it('lists the prep steps of an item in order', () => {
+    const w = quietWorld();
+    expect(prepSteps(w.db, 'hamburger', 'seasoned')).toEqual([
+      { state: 'cut', station: 'cutting', time: 3 },
+      { state: 'fried', station: 'pan', time: 6 },
+      { state: 'seasoned', station: 'cutting', time: 2 },
+    ]);
+    expect(prepSteps(w.db, 'broetchen', 'raw')).toEqual([]);
+  });
+
+  it('can reach the tray state of every dish part', () => {
+    const w = quietWorld();
+    for (const r of w.db.content.recipes.filter((r) => r.kind === 'dish'))
+      for (const req of r.tray) {
+        const def = w.db.item.get(req.item)!;
+        if (!req.state || req.state === def.initial) continue;
+        expect(prepSteps(w.db, req.item, req.state).length, `${r.id}: ${req.item}`).toBeGreaterThan(
+          0,
+        );
+      }
+  });
+});
+
+describe('tutorial timers', () => {
+  it('burning and stale take 100x longer on day 0 only', () => {
+    const burn = (w: World) => w.db.item.get('hamburger')!.states.fried!.process!.pan!.time;
+    const t0 = new World(content, 0);
+    const t1 = new World(content, 1);
+    expect(burn(t0)).toBe(burn(t1) * 100);
+    expect(t0.db.staleAfter).toBe(3000);
+    expect(t1.db.staleAfter).toBeUndefined();
   });
 });

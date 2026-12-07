@@ -12,6 +12,7 @@ import { loadContent } from './sim/content';
 import { World } from './sim/world';
 import { createPanels } from './ui/panels';
 import { createRadial } from './ui/radial';
+import { createRecipeBook } from './ui/recipeBook';
 import { showMenu } from './ui/menu';
 import { loadSettings, QUALITY, settingsForm, type Settings } from './ui/settings';
 import { createTutorial } from './ui/tutorial';
@@ -66,12 +67,16 @@ setupPicking(
   stations.hover,
 );
 document.addEventListener('click', (e) => {
-  if ((e.target as HTMLElement).closest('[data-free]')) toggleFree();
+  const key = (e.target as HTMLElement).closest<HTMLElement>('[data-key]')?.dataset.key;
+  if (key) dispatchEvent(new KeyboardEvent('keydown', { key }));
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'f' || e.key === 'F') toggleFree();
   // L: hide / show the station names (the tutorial's glowing name stays).
-  if (e.key === 'l' || e.key === 'L') document.body.classList.toggle('no-station-labels');
+  if (e.key === 'l' || e.key === 'L') {
+    clearTimeout(hideLabels); // the player chose: the auto-hide must not undo it
+    document.body.classList.toggle('no-station-labels');
+  }
   if (e.key !== 'Tab' || cam.free) return;
   e.preventDefault();
   cam.toggleOverview();
@@ -79,8 +84,16 @@ window.addEventListener('keydown', (e) => {
 
 const tutorial = day === 0 ? createTutorial(stations.highlight) : null;
 let started = false;
+let hideLabels: ReturnType<typeof setTimeout> | undefined;
 if (asked === null) showMenu(settings, applySettings);
-else panels.intro(() => (started = true));
+else
+  panels.intro(() => {
+    started = true;
+    // The names show for the first 5 s of each day, then hide; L brings them back.
+    hideLabels = setTimeout(() => document.body.classList.add('no-station-labels'), 5000);
+  });
+// R: the recipe book. Made before the pause key, so Esc closes the book first.
+const book = createRecipeBook(world);
 // Esc / P: pause. The overlay is a plain card; any of the two keys or a click on it resumes.
 let paused = false;
 const pauseCard = document.createElement('div');
@@ -108,7 +121,7 @@ let last = performance.now();
 view.renderer.setAnimationLoop((now) => {
   const dt = (now - last) / 1000;
   last = now;
-  world.update(started && !paused ? dt : 0); // the day waits for the intro card and the pause
+  world.update(started && !paused && !book.isOpen() ? dt : 0); // waits for intro, pause, book
   for (const e of world.drainEvents()) {
     panels.onEvent(e);
     audio.onEvent(e);

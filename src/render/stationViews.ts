@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type { Station } from '../sim/content';
 import type { Db } from '../sim/items';
-import { visualOf } from '../sim/items';
+import { sauceAt, visualOf } from '../sim/items';
 import type { State } from '../sim/state';
 import { progressOf } from '../sim/stations';
-import { disposeChildren, makeItemMesh, makeLabel } from './assets';
+import { colorOf, disposeChildren, makeItemMesh, makeLabel } from './assets';
 import { cloneModel, tintSaturated, type Models } from './models';
 
 const LOOK: Record<Station['type'], { color: number; h: number }> = {
@@ -19,6 +19,7 @@ const LOOK: Record<Station['type'], { color: number; h: number }> = {
   oven: { color: 0x7f1d1d, h: 1.1 },
   pot: { color: 0x0f766e, h: 0.9 },
   sauce: { color: 0xf97316, h: 0.8 },
+  switch: { color: 0x334155, h: 1.0 },
   soda: { color: 0x7c3aed, h: 1.1 },
   trash: { color: 0x374151, h: 0.8 },
 };
@@ -35,6 +36,7 @@ const MODEL: Record<Station['type'], string> = {
   oven: 'oven',
   pot: 'pot_on_stove',
   sauce: 'sauce_dispenser',
+  switch: 'sauce_switch',
   soda: 'soda_fountain',
   trash: 'trash_can',
 };
@@ -78,11 +80,13 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
     const model = models.get(MODEL[st.type]);
     let part: THREE.Object3D | undefined;
     let glow: THREE.MeshStandardMaterial[];
+    let tints: THREE.Color[] = []; // sauce bottles: recoloured in sync() when the sauce set changes
     if (model) {
       const { root, meshes } = cloneModel(model);
-      const tint = st.variant ? VARIANT_COLORS[st.variant] : undefined;
+      const tint =
+        st.type === 'sauce' ? 0xffffff : st.variant ? VARIANT_COLORS[st.variant] : undefined;
       if (tint !== undefined)
-        for (const m of meshes) tintSaturated(m.material as THREE.MeshStandardMaterial, tint);
+        tints = meshes.map((m) => tintSaturated(m.material as THREE.MeshStandardMaterial, tint));
       g.add(root);
       occluders.push(...meshes);
       pickMeshes.push(...meshes);
@@ -91,7 +95,11 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
       part = name ? root.getObjectByName(name) : undefined;
     } else {
       const body = new THREE.Mesh(
-        new THREE.BoxGeometry(st.type === 'soda' || st.type === 'sauce' ? 0.6 : 0.9, look.h, 0.8),
+        new THREE.BoxGeometry(
+          st.type === 'soda' || st.type === 'sauce' || st.type === 'switch' ? 0.6 : 0.9,
+          look.h,
+          0.8,
+        ),
         new THREE.MeshStandardMaterial({
           color: (st.variant && VARIANT_COLORS[st.variant]) ?? look.color,
           transparent: true,
@@ -134,7 +142,7 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
 
     // Rest pose of the moving part, and its current motion value (0..1, damped).
     const rest = part && { pos: part.position.clone(), rot: part.rotation.clone() };
-    return { st, ring, items, sig: '', part, rest, k: 0, label: label.element, glow };
+    return { st, ring, items, sig: '', part, rest, k: 0, label: label.element, glow, tints };
   });
 
   let time = 0;
@@ -159,6 +167,15 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
       const r = s.robot.current;
       for (const v of views) {
         const slots = s.stations[v.st.id] ?? [];
+        if (v.st.type === 'sauce') {
+          const sauce = sauceAt(s, db, v.st.id);
+          const name = sauce?.name ?? '';
+          if (v.label.textContent !== name) {
+            v.label.textContent = name;
+            for (const c of v.tints)
+              c.set(sauce?.visual.portion ? colorOf(sauce.visual.portion) : 0xffffff);
+          }
+        }
         const sig = slots.map((i) => `${i.uid}:${i.state}`).join();
         if (sig !== v.sig) {
           v.sig = sig;

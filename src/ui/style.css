@@ -155,7 +155,6 @@ body {
   border-radius: 6px;
   white-space: nowrap;
 }
-.robot-label,
 .guest-label {
   font-size: 11px;
   font-weight: 700;
@@ -228,11 +227,6 @@ body {
 }
 .radial-opt:hover {
   background: #fde68a;
-}
-.radial-center {
-  background: #111827;
-  color: #fff;
-  font-weight: 700;
 }
 .radial-note {
   background: #374151;
@@ -374,4 +368,62 @@ body {
 
 .no-station-labels .station-label:not(.hint) {
   display: none;
+}
+
+/* Recipe book (R) */
+#book {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+#book .card {
+  background: #fffbeb;
+  color: #1f2937;
+  padding: 20px 28px;
+  border-radius: 14px;
+  width: min(1100px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+}
+#book h2 {
+  margin: 0 0 4px;
+}
+#book .hint {
+  margin: 0 0 14px;
+  color: #6b7280;
+  font-size: 13px;
+}
+#book .dishes {
+  columns: 3 300px;
+  column-gap: 20px;
+}
+#book section {
+  break-inside: avoid;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+}
+#book h3 {
+  margin: 0 0 6px;
+  color: #b45309;
+}
+#book ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#book i {
+  color: #6b7280;
+}
+/* Touch: no browser zoom, scroll or text selection on the game. */
+canvas {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }

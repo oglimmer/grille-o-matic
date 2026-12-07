@@ -4,7 +4,7 @@ import { loadContent, validateContent } from '../src/sim/content';
 describe('content', () => {
   it('data/*.json is valid', () => {
     const c = loadContent();
-    expect(c.stations).toHaveLength(21);
+    expect(c.stations).toHaveLength(22);
     expect(c.robot.miniFridgeSize).toBe(10);
     expect(c.items.find((i) => i.id === 'tray')).toBeUndefined();
   });

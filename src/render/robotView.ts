@@ -4,7 +4,7 @@ import { visualOf } from '../sim/items';
 import { holderOf } from '../sim/robot';
 import type { ItemInst, State } from '../sim/state';
 import { clipFor, clipPose, travel } from './clips';
-import { disposeChildren, makeItemMesh, makeLabel } from './assets';
+import { disposeChildren, makeItemMesh } from './assets';
 import { solveTwoBone } from './ik';
 import { cloneModel, type Models } from './models';
 
@@ -98,10 +98,6 @@ export function createRobotView(scene: THREE.Scene, db: Db, models: Models) {
     chassis.add(a.upper);
     return { ...a, side };
   });
-
-  const fridgeLabel = makeLabel('robot-label');
-  fridgeLabel.position.set(0, 1.15, -0.45);
-  root.add(fridgeLabel);
 
   const tray = new THREE.Group();
   tray.position.copy(TRAY);
@@ -232,8 +228,6 @@ export function createRobotView(scene: THREE.Scene, db: Db, models: Models) {
       }
       // shortcut: during a take the item also stays on the station until the action ends.
       const hideUid = c?.carry === 'out' && inHand ? inHand.uid : -1;
-
-      fridgeLabel.element.textContent = `❄ ${r.fridge.length}/${db.content.robot.miniFridgeSize}`;
 
       const t = r.tray;
       const next = t

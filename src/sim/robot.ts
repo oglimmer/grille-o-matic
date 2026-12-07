@@ -1,5 +1,6 @@
 import type { Db } from './items';
-import { itemLabel, newItem } from './items';
+import { itemLabel, newItem, sauceAt } from './items';
+import { SAUCE_SETS } from './content';
 import { afterServe } from './guests';
 import { scoreTray } from './orders';
 import { clampToFloor, pathLength } from './pathing';
@@ -58,7 +59,7 @@ export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string 
       }
       if (!r.tray) return 'needs a tray';
       if (st.type === 'sauce') {
-        const def = db.content.items.find((i) => i.source === st.id);
+        const def = sauceAt(s, db, st.id);
         if (!def) return 'empty';
         r.tray.stack.push(newItem(s, def));
         return null;
@@ -113,6 +114,9 @@ export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string 
       emit({ type: 'orderServed', guest: g, result });
       return null;
     }
+    case 'toggle':
+      s.sauceSet = (s.sauceSet + 1) % SAUCE_SETS;
+      return null;
     case 'clear': {
       if (!r.tray) return 'needs a tray';
       s.stats.wasted += r.tray.stack.length + (r.tray.glass.state === 'empty' ? 0 : 1);

@@ -1,7 +1,8 @@
-import type { Content } from './content';
+import { SAUCE_SETS, type Content } from './content';
 import { atCounter, stepGuests, type Rng } from './guests';
-import { itemLabel, makeDb, nameOf, type Db } from './items';
+import { itemLabel, makeDb, sauceAt, type Db } from './items';
 import { clampToFloor } from './pathing';
+import { STALE_AFTER } from './orders';
 import { applyAction, stepRobot } from './robot';
 import type { Command, Order, SimEvent, State } from './state';
 import { stepStations } from './stations';
@@ -19,9 +20,9 @@ export interface DayRules {
   fixedOrder?: Order;
 }
 
-/** Day 0: one patient guest who wants one burger with ketchup (ui/tutorial.ts guides the player). */
+/** Day 0: one patient guest who wants one hotdog (ui/tutorial.ts guides the player). */
 export const TUTORIAL_ORDER: Order = {
-  dishes: [{ recipe: 'burger', extras: ['ketchup'] }],
+  dishes: [{ recipe: 'hotdog', extras: [] }],
   drink: null,
 };
 
@@ -42,6 +43,14 @@ export function mulberry32(seed: number): Rng {
   };
 }
 
+function slowBurn(content: Content, k: number): Content {
+  const c = structuredClone(content);
+  for (const it of c.items)
+    for (const st of Object.values(it.states))
+      for (const p of Object.values(st.process ?? {})) if (p.to === 'burnt') p.time *= k;
+  return c;
+}
+
 export class World {
   readonly db: Db;
   readonly day: DayRules;
@@ -52,7 +61,9 @@ export class World {
   private emit = (e: SimEvent) => void this.events.push(e);
 
   constructor(content: Content, day = 1, seed = 1) {
-    this.db = makeDb(content);
+    // Tutorial: burning and going stale take 100x longer, so nothing is lost while learning.
+    this.db = makeDb(day === 0 ? slowBurn(content, 100) : content);
+    if (day === 0) this.db.staleAfter = STALE_AFTER * 100;
     this.rng = mulberry32(seed);
     this.day =
       day === 0
@@ -66,7 +77,7 @@ export class World {
               patience: 3000,
               spawnInterval: [9999, 9999],
             },
-            menu: ['burger'],
+            menu: ['hotdog'],
             newToday: [],
             fixedOrder: TUTORIAL_ORDER,
           }
@@ -83,6 +94,7 @@ export class World {
       nextUid: 1,
       robot: { x: 0, z: 0, heading: Math.PI, tray: null, fridge: [], queue: [], current: null },
       stations: Object.fromEntries(content.stations.map((s) => [s.id, []])),
+      sauceSet: 0,
       guests: [],
       nextGuestId: 1,
       spawnIn: day === 0 ? 1 : FIRST_GUEST_AFTER,
@@ -197,9 +209,13 @@ export class World {
         if (st.type === 'tray_dispenser') add({ ...station, action, label: 'Take tray' });
         else if (st.type === 'fridge' || st.type === 'pantry')
           for (const it of this.db.content.items.filter((i) => i.source === st.id))
-            add({ ...station, action, item: it.id, label: `Take ${nameOf(it.id)}` });
+            add({ ...station, action, item: it.id, label: `Take ${it.name}` });
         else if (st.type === 'sauce')
-          add({ ...station, action, label: `Add ${st.variant ?? 'sauce'}` });
+          add({
+            ...station,
+            action,
+            label: `Add ${sauceAt(pred, this.db, st.id)?.name ?? 'sauce'}`,
+          });
         else
           for (const it of pred.stations[st.id] ?? [])
             add({ ...station, action, uid: it.uid, label: `Take ${itemLabel(this.db, it)}` });
@@ -212,6 +228,12 @@ export class World {
       } else if (action === 'serve') {
         for (const g of pred.guests.filter(atCounter))
           add({ ...station, action, guest: g.id, label: `Serve guest #${g.id}` });
+      } else if (action === 'toggle') {
+        const next = { ...pred, sauceSet: (pred.sauceSet + 1) % SAUCE_SETS };
+        const names = this.db.content.stations
+          .filter((x) => x.type === 'sauce')
+          .map((x) => sauceAt(next, this.db, x.id)?.name);
+        add({ ...station, action, label: `Switch to ${names.join(', ')}` });
       } else if (action === 'clear') {
         add({ ...station, action, label: 'Empty the tray' });
       }

@@ -1,7 +1,7 @@
 {
   "cutting_table": {
     "file": "models/cutting_table.glb",
-    "tris": 10000
+    "tris": 9999
   },
   "delivery_counter": {
     "file": "models/delivery_counter.glb",
@@ -58,6 +58,10 @@
   "sauce_dispenser": {
     "file": "models/sauce_dispenser.glb",
     "tris": 9998
+  },
+  "sauce_switch": {
+    "file": "models/sauce_switch.glb",
+    "tris": 10000
   },
   "soda_fountain": {
     "file": "models/soda_fountain.glb",

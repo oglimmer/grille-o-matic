@@ -1,0 +1,9 @@
+{
+  "id": "sauce_switch",
+  "model": "chatgpt (web, by hand)",
+  "prompt": "Generate one square 1:1 image. Stylized toy-like 3D render of a narrow floor-standing control post for a kitchen: a slim steel pillar with a small rounded control box on top, and on the box one big chunky lever switch with a round red knob, tilted to one side, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.",
+  "refs": [
+    "assets/concept/style/kitchen_overview.png",
+    "assets/concept/sauce_dispenser.png"
+  ]
+}

@@ -21,7 +21,7 @@ export type Clip =
 export type Carry = 'in' | 'out' | null;
 
 export function clipFor(action: Action, type: StationType): { clip: Clip; carry: Carry } {
-  if (action === 'fill') return { clip: 'press_dispenser', carry: null };
+  if (action === 'fill' || action === 'toggle') return { clip: 'press_dispenser', carry: null };
   if (action === 'serve') return { clip: 'push_tray', carry: null };
   if (action === 'clear') return { clip: 'toss', carry: null };
   if (action === 'take') {

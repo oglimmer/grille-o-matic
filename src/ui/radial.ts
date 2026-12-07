@@ -1,5 +1,6 @@
-import { stationTitle } from '../render/stationViews';
 import type { World } from '../sim/world';
+
+const GRID_FROM = 8;
 
 /** Round action menu at the click point. Lists only the commands that are possible. */
 export function createRadial(world: World, onError: (msg: string) => void) {
@@ -33,22 +34,28 @@ export function createRadial(world: World, onError: (msg: string) => void) {
     close();
     el.hidden = false;
     const opts = world.options(stationId);
-    const R = Math.max(115, opts.length * 24);
-    const cx = Math.min(Math.max(x, R + 110), window.innerWidth - R - 110);
-    const cy = Math.min(Math.max(y, R + 40), window.innerHeight - R - 40);
+    // Long lists (fridge, pantry) as a grid of 4 columns from the click point down, like shelves.
+    const grid = opts.length > GRID_FROM;
+    const R = grid ? 0 : Math.max(115, opts.length * 24);
+    const rowsBelow = grid ? 50 * Math.ceil(opts.length / 4) : 0;
+    const cx = Math.min(
+      Math.max(x, R + (grid ? 350 : 110)),
+      window.innerWidth - R - (grid ? 350 : 110),
+    );
+    const cy = Math.min(Math.max(y, R + 40), window.innerHeight - R - rowsBelow - 40);
 
-    button(stationTitle(stationId), cx, cy, 'radial-center').onclick = close;
+    // No station name in the middle; one choice or a note goes right under the pointer.
     if (!opts.length) {
       const why = world.queueFull() ? 'Queue is full' : 'Nothing to do here now';
-      button(why, cx, cy + 46, 'radial-note').onclick = close;
+      button(why, x, y, 'radial-note').onclick = close;
       return;
     }
     opts.forEach((cmd, i) => {
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / opts.length;
       button(
         cmd.label ?? cmd.action,
-        cx + R * Math.cos(a),
-        cy + R * Math.sin(a),
+        opts.length === 1 ? x : grid ? cx + ((i % 4) - 1.5) * 175 : cx + R * Math.cos(a),
+        opts.length === 1 ? y : grid ? cy + 50 * Math.floor(i / 4) : cy + R * Math.sin(a),
         'radial-opt',
       ).onclick = () => {
         const err = world.enqueue(cmd);

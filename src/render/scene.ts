@@ -18,7 +18,10 @@ export function createScene(container: HTMLElement) {
   container.appendChild(labels.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1d1f24);
+  // Outside the building: a light sky that the far grass fades into (fog starts past the kitchen).
+  const SKY = 0xcfe6f5;
+  scene.background = new THREE.Color(SKY);
+  scene.fog = new THREE.Fog(SKY, 30, 70);
   // Metal (Tripo PBR) is black without something to reflect.
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(
     new RoomEnvironment(),
@@ -64,6 +67,18 @@ export function createScene(container: HTMLElement) {
     m.position.set(x, 0, z);
     scene.add(m);
   };
+  // Grass all around and a paved ring at the building, a little below the floors so they never flicker.
+  const ground = (w: number, d: number, map: THREE.Texture, x: number, z: number, y: number) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshStandardMaterial({ map, roughness: 1 }),
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y, z);
+    scene.add(m);
+  };
+  ground(160, 160, noiseTex('#7aa65c', 0.18, 2, 160), 0, 2, -0.04);
+  ground(17, 15, paversTex(), 0, 2, -0.02);
   floor(12, 8, tex(kitchenFloor, 2.4, 12, 8), 0, 0);
   floor(14, 4, tex(diningFloor, 2.4, 14, 4), 0, 6);
   const RED = { color: 0xd9534f, roughness: 0.5 };
@@ -108,4 +123,44 @@ export function dressDining(scene: THREE.Scene, models: Models) {
     root.position.set(x, 0, z);
     scene.add(root);
   }
+}
+
+/** Speckled color (grass) as a repeating canvas texture: `spread` = how much the specks vary. */
+function noiseTex(base: string, spread: number, metres: number, size: number) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  g.fillStyle = base;
+  g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 2500; i++) {
+    const k = 1 + (Math.random() * 2 - 1) * spread;
+    g.fillStyle = `rgba(${k > 1 ? 255 : 0},${k > 1 ? 255 : 40},0,${Math.abs(k - 1) * 0.6})`;
+    g.fillRect(Math.random() * 128, Math.random() * 128, 1, 2);
+  }
+  return repeatTex(c, size / metres);
+}
+
+/** Light grey square paving stones with darker gaps. */
+function paversTex() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#6f6a64';
+  g.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 2; y++)
+    for (let x = 0; x < 2; x++) {
+      const v = 150 + Math.floor(Math.random() * 20);
+      g.fillStyle = `rgb(${v},${v - 4},${v - 10})`;
+      g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+    }
+  return repeatTex(c, 17 / 1.2); // one stone = 60 cm
+}
+
+function repeatTex(c: HTMLCanvasElement, repeat: number) {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat, repeat);
+  t.anisotropy = 8;
+  return t;
 }

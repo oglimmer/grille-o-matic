@@ -33,8 +33,9 @@ export function createPanels(world: World) {
     help.set(
       (free
         ? 'Click the floor to drive · drag: turn · wheel: zoom · right drag: move camera'
-        : 'Click a station to give the robot a command · <b>Tab</b>: overview') +
-        ` · <b>L</b>: names · <b>M</b>: sound · <button data-free>${free ? 'Back to follow mode' : 'Free mode'} (F)</button>`,
+        : 'Click a station to give the robot a command') +
+        // Each button sends its key, so touch screens can do all the keyboard does.
+        ` · ${free ? '' : '<button data-key="Tab">View (Tab)</button> '}<button data-key="l">Names (L)</button> <button data-key="m">Sound (M)</button> <button data-key="r">Recipes (R)</button> <button data-key="f">${free ? 'Back to follow mode' : 'Free mode'} (F)</button> <button data-key="p">Pause (P)</button>`,
     );
   setHelp(false);
 
@@ -81,7 +82,7 @@ export function createPanels(world: World) {
       : '';
     const body =
       d.day === 0
-        ? `<h2>Tutorial</h2><p>Cook one burger for one guest.</p>
+        ? `<h2>Tutorial</h2><p>Cook one hotdog for one guest.</p>
       <p>The yellow box at the top tells you each step.</p>`
         : `<h2>Day ${d.day}</h2>
       <p>Shift ${Math.round(d.difficulty.shiftSeconds / 60)} min · up to ${d.difficulty.maxGuests} guests at once</p>
@@ -121,7 +122,7 @@ export function createPanels(world: World) {
       if (e.type === 'commandFailed')
         toast(`Can't: ${e.cmd.label ?? e.cmd.action} (${e.reason})`, 'bad');
       else if (e.type === 'itemStateChanged') {
-        const what = `${nameOf(e.item.id)} is ${e.item.state}`;
+        const what = `${nameOf(world.db, e.item.id)} is ${e.item.state}`;
         toast(`${what} (${stationTitle(e.station)})`, e.item.state === 'burnt' ? 'bad' : '');
       } else if (e.type === 'orderPlaced') toast(`Guest #${e.guest.id} ordered`);
       else if (e.type === 'guestLeft') toast(`Guest #${e.guest.id} gave up and left`, 'bad');
@@ -155,7 +156,7 @@ export function createPanels(world: World) {
               const k = g.patience / g.patienceMax;
               const lines = g.order.dishes.map(
                 (d) =>
-                  `<li>${esc(recipeName(d.recipe))}${d.extras.length ? ` <small>+ ${d.extras.map(nameOf).join(', ')}</small>` : ''}</li>`,
+                  `<li>${esc(recipeName(d.recipe))}${d.extras.length ? ` <small>+ ${d.extras.map((x) => nameOf(world.db, x)).join(', ')}</small>` : ''}</li>`,
               );
               if (g.order.drink) lines.push(`<li>${esc(recipeName(g.order.drink))}</li>`);
               const status = g.phase === 'arriving' ? ' <small>(coming)</small>' : '';

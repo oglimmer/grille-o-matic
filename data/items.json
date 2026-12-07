@@ -1,90 +1,344 @@
 [
   {
-    "id": "bun",
-    "source": "pantry",
-    "initial": "plain",
-    "states": {
-      "plain": {}
-    },
-    "visual": {
-      "plain": "bun"
-    }
-  },
-  {
-    "id": "hotdog_bun",
-    "source": "pantry",
-    "initial": "plain",
-    "states": {
-      "plain": {}
-    },
-    "visual": {
-      "plain": "hotdog_bun"
-    }
-  },
-  {
-    "id": "patty",
+    "id": "zunge",
+    "name": "Zunge",
     "source": "fridge",
     "initial": "raw",
     "states": {
       "raw": {
         "process": {
-          "pan": {
-            "to": "cooked",
-            "time": 8
+          "wash": {
+            "to": "washed",
+            "time": 2
           }
         }
       },
-      "cooked": {
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pan": {
+            "to": "fried",
+            "time": 10
+          }
+        }
+      },
+      "fried": {
         "process": {
           "pan": {
             "to": "burnt",
-            "time": 6
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
           }
         }
       },
-      "burnt": {}
+      "burnt": {},
+      "seasoned": {}
     },
     "visual": {
-      "raw": "patty_raw",
-      "cooked": "patty_cooked",
-      "burnt": "patty_burnt"
+      "raw": "tongue_raw",
+      "washed": "tongue_raw",
+      "cut": "tongue_cut",
+      "fried": "tongue_cooked",
+      "burnt": "tongue_burnt",
+      "seasoned": "tongue_cooked"
     }
   },
   {
-    "id": "sausage",
+    "id": "tbone",
+    "name": "T-Bone",
     "source": "fridge",
     "initial": "raw",
     "states": {
       "raw": {
         "process": {
-          "pan": {
-            "to": "cooked",
-            "time": 6
+          "cutting": {
+            "to": "cut",
+            "time": 3
           }
         }
       },
-      "cooked": {
+      "cut": {
         "process": {
-          "pan": {
-            "to": "burnt",
-            "time": 6
+          "oven": {
+            "to": "baked",
+            "time": 7
           }
         }
       },
-      "burnt": {}
+      "baked": {
+        "process": {
+          "oven": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
     },
     "visual": {
-      "raw": "sausage_raw",
-      "cooked": "sausage_cooked",
-      "burnt": "sausage_burnt"
+      "raw": "steak_raw",
+      "cut": "steak_cut",
+      "baked": "steak_cooked",
+      "burnt": "steak_burnt",
+      "seasoned": "steak_cooked"
     }
   },
   {
-    "id": "potato",
-    "source": "pantry",
-    "initial": "whole",
+    "id": "filet",
+    "name": "Filet",
+    "source": "fridge",
+    "initial": "raw",
     "states": {
-      "whole": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "oven": {
+            "to": "baked",
+            "time": 10
+          }
+        }
+      },
+      "baked": {
+        "process": {
+          "oven": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "filet_raw",
+      "cut": "filet_cut",
+      "baked": "filet_cooked",
+      "burnt": "filet_burnt",
+      "seasoned": "filet_cooked"
+    }
+  },
+  {
+    "id": "haehnchen",
+    "name": "Hähnchen",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "oven": {
+            "to": "baked",
+            "time": 7
+          }
+        }
+      },
+      "baked": {
+        "process": {
+          "oven": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "chicken_raw",
+      "washed": "chicken_raw",
+      "cut": "chicken_cut",
+      "baked": "chicken_cooked",
+      "burnt": "chicken_burnt",
+      "seasoned": "chicken_cooked"
+    }
+  },
+  {
+    "id": "kotelett",
+    "name": "Kotelett",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pan": {
+            "to": "fried",
+            "time": 10
+          }
+        }
+      },
+      "fried": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "steak_raw",
+      "cut": "steak_cut",
+      "fried": "steak_cooked",
+      "burnt": "steak_burnt",
+      "seasoned": "steak_cooked"
+    }
+  },
+  {
+    "id": "frikandeau",
+    "name": "Frikandeau",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pan": {
+            "to": "fried",
+            "time": 10
+          }
+        }
+      },
+      "fried": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "filet_raw",
+      "cut": "filet_cut",
+      "fried": "filet_cooked",
+      "burnt": "filet_burnt",
+      "seasoned": "filet_cooked"
+    }
+  },
+  {
+    "id": "huehnerkeule",
+    "name": "Hühnerkeule",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "oven": {
+            "to": "baked",
+            "time": 6
+          }
+        }
+      },
+      "baked": {
+        "process": {
+          "oven": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "drumstick_raw",
+      "washed": "drumstick_raw",
+      "baked": "drumstick_cooked",
+      "burnt": "drumstick_burnt",
+      "seasoned": "drumstick_cooked"
+    }
+  },
+  {
+    "id": "spiesschen",
+    "name": "Spießchen",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
         "process": {
           "cutting": {
             "to": "cut",
@@ -95,6 +349,253 @@
       "cut": {
         "process": {
           "fryer": {
+            "to": "deep-fried",
+            "time": 6
+          }
+        }
+      },
+      "deep-fried": {
+        "process": {
+          "fryer": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "skewer_raw",
+      "cut": "skewer_cut",
+      "deep-fried": "skewer_cooked",
+      "burnt": "skewer_burnt",
+      "seasoned": "skewer_cooked"
+    }
+  },
+  {
+    "id": "fischfilet",
+    "name": "Fischfilet",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pan": {
+            "to": "fried",
+            "time": 6
+          }
+        }
+      },
+      "fried": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "fish_raw",
+      "washed": "fish_raw",
+      "cut": "fish_cut",
+      "fried": "fish_cooked",
+      "burnt": "fish_burnt",
+      "seasoned": "fish_cooked"
+    }
+  },
+  {
+    "id": "roastbeef",
+    "name": "Roastbeef",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "raw": "roastbeef_raw",
+      "cut": "roastbeef_cut"
+    }
+  },
+  {
+    "id": "hamburger",
+    "name": "Hamburger",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pan": {
+            "to": "fried",
+            "time": 6
+          }
+        }
+      },
+      "fried": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 18
+          },
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "burnt": {},
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "patty_raw",
+      "cut": "patty_cut",
+      "fried": "patty_cooked",
+      "burnt": "patty_burnt",
+      "seasoned": "patty_cooked"
+    }
+  },
+  {
+    "id": "frankfurter",
+    "name": "Frankfurter",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 6
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "sausage_raw",
+      "cut": "sausage_cut",
+      "boiled": "sausage_cooked",
+      "burnt": "sausage_burnt"
+    }
+  },
+  {
+    "id": "kaese",
+    "name": "Käse",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "raw": "cheese_raw",
+      "cut": "cheese_cut"
+    }
+  },
+  {
+    "id": "ei",
+    "name": "Ei",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 7
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "egg_raw",
+      "boiled": "egg_cooked",
+      "burnt": "egg_burnt"
+    }
+  },
+  {
+    "id": "omelett",
+    "name": "Omelett",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "pan": {
             "to": "fried",
             "time": 7
           }
@@ -102,27 +603,195 @@
       },
       "fried": {
         "process": {
-          "fryer": {
+          "pan": {
             "to": "burnt",
-            "time": 5
+            "time": 18
           }
         }
       },
       "burnt": {}
     },
     "visual": {
-      "whole": "potato",
-      "cut": "fries_raw",
-      "fried": "fries_cooked",
+      "raw": "omelett_raw",
+      "fried": "omelett_cooked",
+      "burnt": "omelett_burnt"
+    }
+  },
+  {
+    "id": "schinken",
+    "name": "Schinken",
+    "source": "fridge",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "raw": "ham_raw",
+      "cut": "ham_cut"
+    }
+  },
+  {
+    "id": "kartoffeln",
+    "name": "Kartoffeln",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 7
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "potato_raw",
+      "washed": "potato_raw",
+      "cut": "potato_cut",
+      "boiled": "potato_cooked",
+      "burnt": "potato_burnt"
+    }
+  },
+  {
+    "id": "spinat",
+    "name": "Spinat",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 10
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "spinach_raw",
+      "washed": "spinach_raw",
+      "cut": "spinach_cut",
+      "boiled": "spinach_cooked",
+      "burnt": "spinach_burnt"
+    }
+  },
+  {
+    "id": "broetchen",
+    "name": "Brötchen",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "raw": "bun_raw",
+      "cut": "bun_cut"
+    }
+  },
+  {
+    "id": "pommes",
+    "name": "Pommes frites",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "fryer": {
+            "to": "deep-fried",
+            "time": 10
+          }
+        }
+      },
+      "deep-fried": {
+        "process": {
+          "fryer": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "fries_raw",
+      "deep-fried": "fries_cooked",
       "burnt": "fries_burnt"
     }
   },
   {
-    "id": "lettuce",
-    "source": "fridge",
-    "initial": "dirty",
+    "id": "nudeln",
+    "name": "Nudeln",
+    "source": "pantry",
+    "initial": "raw",
     "states": {
-      "dirty": {
+      "raw": {
         "process": {
           "wash": {
             "to": "washed",
@@ -132,70 +801,40 @@
       },
       "washed": {
         "process": {
-          "cutting": {
-            "to": "cut",
-            "time": 3
+          "pot": {
+            "to": "boiled",
+            "time": 6
           }
         }
       },
-      "cut": {}
-    },
-    "visual": {
-      "dirty": "lettuce_whole",
-      "washed": "lettuce_whole",
-      "cut": "lettuce_cut"
-    }
-  },
-  {
-    "id": "tomato",
-    "source": "fridge",
-    "initial": "dirty",
-    "states": {
-      "dirty": {
+      "boiled": {
         "process": {
-          "wash": {
-            "to": "washed",
-            "time": 2
+          "pot": {
+            "to": "burnt",
+            "time": 18
           }
         }
       },
-      "washed": {
-        "process": {
-          "cutting": {
-            "to": "cut",
-            "time": 3
-          }
-        }
-      },
-      "cut": {}
+      "burnt": {}
     },
     "visual": {
-      "dirty": "tomato_whole",
-      "washed": "tomato_whole",
-      "cut": "tomato_cut"
-    }
-  },
-  {
-    "id": "cheese",
-    "source": "fridge",
-    "initial": "slice",
-    "states": {
-      "slice": {}
-    },
-    "visual": {
-      "slice": "cheese_slice"
+      "raw": "pasta_raw",
+      "washed": "pasta_raw",
+      "boiled": "pasta_cooked",
+      "burnt": "pasta_burnt"
     }
   },
   {
     "id": "pizza",
-    "source": "fridge",
+    "name": "Pizza",
+    "source": "pantry",
     "initial": "raw",
     "states": {
       "raw": {
         "process": {
           "oven": {
             "to": "baked",
-            "time": 12
+            "time": 10
           }
         }
       },
@@ -203,7 +842,7 @@
         "process": {
           "oven": {
             "to": "burnt",
-            "time": 8
+            "time": 18
           }
         }
       },
@@ -211,64 +850,491 @@
     },
     "visual": {
       "raw": "pizza_raw",
-      "baked": "pizza_baked",
+      "baked": "pizza_cooked",
       "burnt": "pizza_burnt"
     }
   },
   {
-    "id": "soup",
+    "id": "lauch",
+    "name": "Lauch",
     "source": "pantry",
-    "initial": "mix",
+    "initial": "raw",
     "states": {
-      "mix": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
         "process": {
           "pot": {
-            "to": "cooked",
+            "to": "boiled",
             "time": 10
           }
         }
       },
-      "cooked": {
+      "boiled": {
         "process": {
           "pot": {
             "to": "burnt",
-            "time": 10
+            "time": 18
           }
         }
       },
       "burnt": {}
     },
     "visual": {
-      "mix": "soup_mix",
-      "cooked": "soup_cooked",
-      "burnt": "soup_burnt"
+      "raw": "leek_raw",
+      "washed": "leek_raw",
+      "cut": "leek_cut",
+      "boiled": "leek_cooked",
+      "burnt": "leek_burnt"
     }
   },
   {
-    "id": "ketchup",
-    "source": "sauce_ketchup",
-    "initial": "portion",
+    "id": "karotten",
+    "name": "Karotten",
+    "source": "pantry",
+    "initial": "raw",
     "states": {
-      "portion": {}
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 10
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
     },
     "visual": {
-      "portion": "sauce_ketchup"
+      "raw": "carrot_raw",
+      "washed": "carrot_raw",
+      "cut": "carrot_cut",
+      "boiled": "carrot_cooked",
+      "burnt": "carrot_burnt"
     }
   },
   {
-    "id": "mustard",
-    "source": "sauce_mustard",
-    "initial": "portion",
+    "id": "tomate",
+    "name": "Tomate",
+    "source": "pantry",
+    "initial": "raw",
     "states": {
-      "portion": {}
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
     },
     "visual": {
-      "portion": "sauce_mustard"
+      "raw": "tomato_raw",
+      "washed": "tomato_raw",
+      "cut": "tomato_cut"
+    }
+  },
+  {
+    "id": "reis",
+    "name": "Reis",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 10
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "rice_raw",
+      "washed": "rice_raw",
+      "boiled": "rice_cooked",
+      "burnt": "rice_burnt"
+    }
+  },
+  {
+    "id": "zuckererbsen",
+    "name": "Zuckererbsen",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 6
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "peas_raw",
+      "washed": "peas_raw",
+      "boiled": "peas_cooked",
+      "burnt": "peas_burnt"
+    }
+  },
+  {
+    "id": "salatgurke",
+    "name": "Salatgurke",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "raw": "cucumber_raw",
+      "washed": "cucumber_raw",
+      "cut": "cucumber_cut"
+    }
+  },
+  {
+    "id": "zwiebelringe",
+    "name": "Zwiebelringe",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pan": {
+            "to": "fried",
+            "time": 6
+          }
+        }
+      },
+      "fried": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "onion_raw",
+      "washed": "onion_raw",
+      "cut": "onion_cut",
+      "fried": "onion_cooked",
+      "burnt": "onion_burnt"
+    }
+  },
+  {
+    "id": "perlzwiebel",
+    "name": "Perlzwiebel",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "raw": "pearl_onion_raw",
+      "washed": "pearl_onion_raw",
+      "cut": "pearl_onion_cut"
+    }
+  },
+  {
+    "id": "spargel",
+    "name": "Spargel",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pot": {
+            "to": "boiled",
+            "time": 10
+          }
+        }
+      },
+      "boiled": {
+        "process": {
+          "pot": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "asparagus_raw",
+      "washed": "asparagus_raw",
+      "cut": "asparagus_cut",
+      "boiled": "asparagus_cooked",
+      "burnt": "asparagus_burnt"
+    }
+  },
+  {
+    "id": "salat",
+    "name": "Salat",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "cutting": {
+            "to": "seasoned",
+            "time": 2
+          }
+        }
+      },
+      "seasoned": {}
+    },
+    "visual": {
+      "raw": "lettuce_raw",
+      "washed": "lettuce_raw",
+      "cut": "lettuce_cut",
+      "seasoned": "lettuce_cut"
+    }
+  },
+  {
+    "id": "champignons",
+    "name": "Champignons",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {
+        "process": {
+          "pan": {
+            "to": "fried",
+            "time": 7
+          }
+        }
+      },
+      "fried": {
+        "process": {
+          "pan": {
+            "to": "burnt",
+            "time": 18
+          }
+        }
+      },
+      "burnt": {}
+    },
+    "visual": {
+      "raw": "mushroom_raw",
+      "washed": "mushroom_raw",
+      "cut": "mushroom_cut",
+      "fried": "mushroom_cooked",
+      "burnt": "mushroom_burnt"
+    }
+  },
+  {
+    "id": "essiggurke",
+    "name": "Essiggurke",
+    "source": "pantry",
+    "initial": "raw",
+    "states": {
+      "raw": {
+        "process": {
+          "wash": {
+            "to": "washed",
+            "time": 2
+          }
+        }
+      },
+      "washed": {
+        "process": {
+          "cutting": {
+            "to": "cut",
+            "time": 3
+          }
+        }
+      },
+      "cut": {}
+    },
+    "visual": {
+      "raw": "gherkin_raw",
+      "washed": "gherkin_raw",
+      "cut": "gherkin_cut"
     }
   },
   {
     "id": "mayo",
-    "source": "sauce_mayo",
+    "name": "Mayo",
+    "source": "sauce_1",
     "initial": "portion",
     "states": {
       "portion": {}
@@ -278,7 +1344,68 @@
     }
   },
   {
+    "id": "weisse_sosse",
+    "name": "Weiße Soße",
+    "source": "sauce_1",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_white"
+    }
+  },
+  {
+    "id": "ketchup",
+    "name": "Ketchup",
+    "source": "sauce_2",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_ketchup"
+    }
+  },
+  {
+    "id": "jaegersosse",
+    "name": "Jägersoße",
+    "source": "sauce_2",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_hunter"
+    }
+  },
+  {
+    "id": "senf",
+    "name": "Senf",
+    "source": "sauce_3",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_mustard"
+    }
+  },
+  {
+    "id": "kaesesosse",
+    "name": "Käsesoße",
+    "source": "sauce_3",
+    "initial": "portion",
+    "states": {
+      "portion": {}
+    },
+    "visual": {
+      "portion": "sauce_cheese"
+    }
+  },
+  {
     "id": "glass",
+    "name": "Glas",
     "source": "tray_dispenser",
     "initial": "empty",
     "states": {

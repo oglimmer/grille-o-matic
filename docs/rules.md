@@ -29,21 +29,22 @@ Actions:
 - Take the item out to stop all timers. Items never change state outside a station.
 - **Attended** stations (wash, cutting) need the robot to stay there until the timer ends. Leaving pauses the timer.
 
-| Item            | Station        | Done after | Burns after a further |
-| --------------- | -------------- | ---------- | --------------------- |
-| patty           | pan            | 8 s        | 6 s                   |
-| sausage         | pan            | 6 s        | 6 s                   |
-| potato (cut)    | fryer          | 7 s        | 5 s                   |
-| pizza           | oven           | 12 s       | 8 s                   |
-| soup            | pot            | 10 s       | 10 s                  |
-| lettuce, tomato | wash → cutting | 2 s + 3 s  | never                 |
-| potato (whole)  | cutting        | 3 s        | never                 |
+Every food, its steps and its cook time are in `recipes.md` (the data is in `data/items.json`).
+
+- Steps: wash 2 s at the sink, cut 3 s and season 2 s at the cutting table (both attended).
+- Cooking: fry (pan), deep-fry (fryer), boil (pot), bake (oven) take 6–10 s. A cooked item burns 18 s later if it stays in.
+- Seasoning comes after cooking: take the cooked item out and put it on the cutting table.
+
+## Sauces
+
+- The three sauce dispensers give one sauce each. Set 1: Mayo, Ketchup, Senf. Set 2: Weiße Soße, Jägersoße, Käsesoße.
+- The **sauce switch** next to them flips all three dispensers to the other set. Each day starts with set 1.
+- A sauce in a recipe is a normal tray item: the dish is not complete without it.
 
 ## Guests and patience
 
 - Guests arrive every `spawnInterval` seconds (random in range), up to `maxGuests` at once (max 5).
 - Each guest orders `dishesPerOrder` dishes from the day's menu, plus a drink with chance `drinkChance`.
-- Each dish's sauces are picked from the recipe `extras` (between `min` and `max`).
 - Patience starts at `patience` seconds and counts down. At 0 the guest leaves. The order is lost.
 
 ## Scoring

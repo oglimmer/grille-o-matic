@@ -22,6 +22,8 @@ export const StationType = z.enum([
   'oven',
   'pot',
   'sauce',
+  /** Next to the sauces: switches every sauce dispenser to its other sauce. */
+  'switch',
   'soda',
   'trash',
 ]);
@@ -37,7 +39,7 @@ export const Station = z.object({
   capacity: z.number().int().min(0),
   /** true: the robot stays and works while the item is processed (wash, cut). */
   attended: z.boolean(),
-  actions: z.array(z.enum(['take', 'put', 'fill', 'serve', 'clear'])).min(1),
+  actions: z.array(z.enum(['take', 'put', 'fill', 'serve', 'clear', 'toggle'])).min(1),
   camera: z.object({ offset: Vec3, lookAt: Vec3 }).optional(),
 });
 
@@ -46,7 +48,8 @@ const Process = z.object({ to: z.string(), time: z.number().positive() });
 
 export const Item = z.object({
   id: z.string(),
-  /** Station id that hands out this item. */
+  name: z.string(),
+  /** Station id that hands out this item. A sauce dispenser has one item per sauce set. */
   source: z.string(),
   initial: z.string(),
   states: z.record(
@@ -101,6 +104,9 @@ export const Content = z.object({
   menu: z.array(MenuDay),
   difficulty: z.array(DifficultyDay),
 });
+
+/** The sauce switch flips between this many sauce sets. */
+export const SAUCE_SETS = 2;
 
 export type Station = z.infer<typeof Station>;
 export type Item = z.infer<typeof Item>;
@@ -160,6 +166,9 @@ export function validateContent(raw: unknown): Content {
   for (const s of c.stations)
     if (s.type === 'soda' && !(s.variant && glass?.states[s.variant]))
       errors.push(`station ${s.id}: glass has no state ${s.variant}`);
+  for (const s of c.stations.filter((x) => x.type === 'sauce'))
+    if (c.items.filter((i) => i.source === s.id).length !== SAUCE_SETS)
+      errors.push(`station ${s.id}: needs ${SAUCE_SETS} sauces, one per set`);
   for (const m of c.menu)
     m.recipes.forEach(
       (id) => recipes.has(id) || errors.push(`menu day ${m.day}: unknown recipe ${id}`),

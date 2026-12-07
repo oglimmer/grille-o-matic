@@ -7,7 +7,7 @@ describe('guest speech bubble', () => {
   it('has an icon for every dish and a dot for every sauce and drink', () => {
     const c = loadContent();
     const recipes = c.recipes.map((r) => r.id);
-    const sauces = ['ketchup', 'mustard', 'mayo'];
+    const sauces = ['ketchup', 'senf', 'mayo'];
     for (const r of recipes.filter((x) => !x.startsWith('soda_'))) {
       const html = bubbleHtml({ dishes: [{ recipe: r, extras: sauces }], drink: null });
       expect(html).not.toContain('🍽️');

@@ -71,7 +71,7 @@ export function scoreTray(
   const wrong = pool.filter((i) => !(i.id === 'glass' && i.state === 'empty'));
   const stale = used.filter(
     (i) =>
-      i.leftAt !== null && i.state !== db.item.get(i.id)?.initial && time - i.leftAt > STALE_AFTER,
+      i.leftAt !== null && i.state !== db.item.get(i.id)?.initial && time - i.leftAt > (db.staleAfter ?? STALE_AFTER),
   ).length;
   const tip = Math.round(pay * TIP_SHARE * patienceLeft);
   const penalty = missing.length + wrong.length + stale;
@@ -81,7 +81,7 @@ export function scoreTray(
     penalty,
     total: Math.max(0, pay + tip - penalty),
     missing,
-    wrong: wrong.map((i) => `${nameOf(i.id)} (${i.state})`),
+    wrong: wrong.map((i) => `${nameOf(db, i.id)} (${i.state})`),
     stale,
   };
 }

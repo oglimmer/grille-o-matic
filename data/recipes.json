@@ -1,97 +1,270 @@
 [
   {
-    "id": "burger",
-    "name": "Burger",
+    "id": "roastbeef_broetchen",
+    "name": "Roastbeef-Brötchen",
     "kind": "dish",
-    "price": 6,
+    "price": 2,
     "tray": [
-      {
-        "item": "bun"
-      },
-      {
-        "item": "patty",
-        "state": "cooked"
-      },
-      {
-        "item": "cheese",
-        "optional": true
-      },
-      {
-        "item": "lettuce",
-        "state": "cut",
-        "optional": true
-      },
-      {
-        "item": "tomato",
-        "state": "cut",
-        "optional": true
-      }
-    ],
-    "extras": {
-      "from": ["ketchup", "mustard", "mayo"],
-      "min": 0,
-      "max": 2
-    }
+      { "item": "broetchen", "state": "cut" },
+      { "item": "roastbeef", "state": "cut" }
+    ]
   },
   {
-    "id": "fries",
-    "name": "Fries",
+    "id": "schinken_kaese_broetchen",
+    "name": "Schinken/Käse-Brötchen",
     "kind": "dish",
     "price": 3,
     "tray": [
-      {
-        "item": "potato",
-        "state": "fried"
-      }
-    ],
-    "extras": {
-      "from": ["ketchup", "mayo"],
-      "min": 0,
-      "max": 1
-    }
+      { "item": "broetchen", "state": "cut" },
+      { "item": "schinken", "state": "cut" },
+      { "item": "kaese", "state": "cut" }
+    ]
   },
   {
-    "id": "hotdog",
-    "name": "Hot Dog",
+    "id": "ei_zwiebel_broetchen",
+    "name": "Ei/Zwiebel-Brötchen",
     "kind": "dish",
     "price": 4,
     "tray": [
-      {
-        "item": "hotdog_bun"
-      },
-      {
-        "item": "sausage",
-        "state": "cooked"
-      }
-    ],
-    "extras": {
-      "from": ["ketchup", "mustard"],
-      "min": 0,
-      "max": 2
-    }
+      { "item": "broetchen", "state": "cut" },
+      { "item": "ei", "state": "boiled" },
+      { "item": "perlzwiebel", "state": "cut" }
+    ]
+  },
+  {
+    "id": "kaese_broetchen",
+    "name": "Käse-Brötchen",
+    "kind": "dish",
+    "price": 2,
+    "tray": [
+      { "item": "broetchen", "state": "cut" },
+      { "item": "kaese", "state": "cut" }
+    ]
+  },
+  {
+    "id": "frites_mayo",
+    "name": "Frites & Mayo",
+    "kind": "dish",
+    "price": 3,
+    "tray": [{ "item": "pommes", "state": "deep-fried" }, { "item": "mayo" }]
+  },
+  {
+    "id": "gesund_broetchen",
+    "name": "Gesund-Brötchen",
+    "kind": "dish",
+    "price": 5,
+    "tray": [
+      { "item": "broetchen", "state": "cut" },
+      { "item": "salat", "state": "seasoned" },
+      { "item": "essiggurke", "state": "cut" },
+      { "item": "perlzwiebel", "state": "cut" },
+      { "item": "tomate", "state": "cut" }
+    ]
+  },
+  {
+    "id": "big_brunch",
+    "name": "BIG-Brunch",
+    "kind": "dish",
+    "price": 6,
+    "tray": [
+      { "item": "broetchen", "state": "cut" },
+      { "item": "broetchen", "state": "cut" },
+      { "item": "roastbeef", "state": "cut" },
+      { "item": "kaese", "state": "cut" },
+      { "item": "tomate", "state": "cut" },
+      { "item": "senf" }
+    ]
+  },
+  {
+    "id": "gulasch_burger",
+    "name": "Gulasch-Burger",
+    "kind": "dish",
+    "price": 4,
+    "tray": [
+      { "item": "broetchen", "state": "cut" },
+      { "item": "spiesschen", "state": "seasoned" },
+      { "item": "senf" }
+    ]
+  },
+  {
+    "id": "hamburger_einfach",
+    "name": "Hamburger einfach",
+    "kind": "dish",
+    "price": 6,
+    "tray": [
+      { "item": "broetchen", "state": "cut" },
+      { "item": "hamburger", "state": "seasoned" },
+      { "item": "zwiebelringe", "state": "fried" },
+      { "item": "ketchup" }
+    ]
+  },
+  {
+    "id": "hotdog",
+    "name": "Hotdog",
+    "kind": "dish",
+    "price": 4,
+    "tray": [
+      { "item": "broetchen", "state": "cut" },
+      { "item": "frankfurter", "state": "boiled" },
+      { "item": "senf" }
+    ]
+  },
+  {
+    "id": "huehnerkeule",
+    "name": "Hühnerkeule",
+    "kind": "dish",
+    "price": 5,
+    "tray": [
+      { "item": "huehnerkeule", "state": "seasoned" },
+      { "item": "essiggurke", "state": "cut" },
+      { "item": "tomate", "state": "cut" },
+      { "item": "mayo" }
+    ]
+  },
+  {
+    "id": "bratfisch",
+    "name": "Bratfisch & Pommes frites",
+    "kind": "dish",
+    "price": 6,
+    "tray": [
+      { "item": "pommes", "state": "deep-fried" },
+      { "item": "fischfilet", "state": "seasoned" },
+      { "item": "perlzwiebel", "state": "cut" },
+      { "item": "mayo" }
+    ]
+  },
+  {
+    "id": "big_burger",
+    "name": "BIG Burger",
+    "kind": "dish",
+    "price": 8,
+    "tray": [
+      { "item": "broetchen", "state": "cut" },
+      { "item": "hamburger", "state": "seasoned" },
+      { "item": "salat", "state": "seasoned" },
+      { "item": "essiggurke", "state": "cut" },
+      { "item": "zwiebelringe", "state": "fried" },
+      { "item": "ketchup" }
+    ]
+  },
+  {
+    "id": "big_dinner",
+    "name": "BIG Dinner",
+    "kind": "dish",
+    "price": 9,
+    "tray": [
+      { "item": "pommes", "state": "deep-fried" },
+      { "item": "hamburger", "state": "seasoned" },
+      { "item": "ei", "state": "boiled" },
+      { "item": "salat", "state": "seasoned" },
+      { "item": "essiggurke", "state": "cut" },
+      { "item": "ketchup" }
+    ]
   },
   {
     "id": "pizza",
     "name": "Pizza",
     "kind": "dish",
-    "price": 8,
-    "tray": [
-      {
-        "item": "pizza",
-        "state": "baked"
-      }
-    ]
+    "price": 2,
+    "tray": [{ "item": "pizza", "state": "baked" }]
   },
   {
-    "id": "soup",
-    "name": "Soup",
+    "id": "omelett",
+    "name": "Omelett",
     "kind": "dish",
     "price": 5,
     "tray": [
-      {
-        "item": "soup",
-        "state": "cooked"
-      }
+      { "item": "omelett", "state": "fried" },
+      { "item": "spargel", "state": "boiled" },
+      { "item": "salatgurke", "state": "cut" }
+    ]
+  },
+  {
+    "id": "zunge",
+    "name": "Zunge",
+    "kind": "dish",
+    "price": 7,
+    "tray": [
+      { "item": "zunge", "state": "seasoned" },
+      { "item": "zuckererbsen", "state": "boiled" },
+      { "item": "reis", "state": "boiled" },
+      { "item": "kaesesosse" }
+    ]
+  },
+  {
+    "id": "frikandeau",
+    "name": "Frikandeau",
+    "kind": "dish",
+    "price": 7,
+    "tray": [
+      { "item": "frikandeau", "state": "seasoned" },
+      { "item": "lauch", "state": "boiled" },
+      { "item": "reis", "state": "boiled" },
+      { "item": "jaegersosse" }
+    ]
+  },
+  {
+    "id": "bigs_bunny",
+    "name": "Big's Bunny",
+    "kind": "dish",
+    "price": 7,
+    "tray": [
+      { "item": "filet", "state": "seasoned" },
+      { "item": "spargel", "state": "boiled" },
+      { "item": "nudeln", "state": "boiled" },
+      { "item": "weisse_sosse" }
+    ]
+  },
+  {
+    "id": "kotelett",
+    "name": "Kotelett",
+    "kind": "dish",
+    "price": 9,
+    "tray": [
+      { "item": "kotelett", "state": "seasoned" },
+      { "item": "champignons", "state": "fried" },
+      { "item": "zuckererbsen", "state": "boiled" },
+      { "item": "kartoffeln", "state": "boiled" },
+      { "item": "weisse_sosse" }
+    ]
+  },
+  {
+    "id": "tbone",
+    "name": "T-Bone",
+    "kind": "dish",
+    "price": 8,
+    "tray": [
+      { "item": "tbone", "state": "seasoned" },
+      { "item": "spinat", "state": "boiled" },
+      { "item": "salatgurke", "state": "cut" },
+      { "item": "kartoffeln", "state": "boiled" },
+      { "item": "jaegersosse" }
+    ]
+  },
+  {
+    "id": "halbes_haehnchen",
+    "name": "Halbes Hähnchen",
+    "kind": "dish",
+    "price": 9,
+    "tray": [
+      { "item": "haehnchen", "state": "seasoned" },
+      { "item": "karotten", "state": "boiled" },
+      { "item": "champignons", "state": "fried" },
+      { "item": "kartoffeln", "state": "boiled" },
+      { "item": "weisse_sosse" }
+    ]
+  },
+  {
+    "id": "herzhafter_brunch",
+    "name": "Herzhafter Brunch",
+    "kind": "dish",
+    "price": 10,
+    "tray": [
+      { "item": "filet", "state": "seasoned" },
+      { "item": "tbone", "state": "seasoned" },
+      { "item": "zuckererbsen", "state": "boiled" },
+      { "item": "spinat", "state": "boiled" },
+      { "item": "kartoffeln", "state": "boiled" }
     ]
   },
   {
@@ -99,35 +272,20 @@
     "name": "Coke",
     "kind": "drink",
     "price": 2,
-    "tray": [
-      {
-        "item": "glass",
-        "state": "coke"
-      }
-    ]
+    "tray": [{ "item": "glass", "state": "coke" }]
   },
   {
     "id": "soda_sprite",
     "name": "Sprite",
     "kind": "drink",
     "price": 2,
-    "tray": [
-      {
-        "item": "glass",
-        "state": "sprite"
-      }
-    ]
+    "tray": [{ "item": "glass", "state": "sprite" }]
   },
   {
     "id": "soda_drpepper",
     "name": "Dr Pepper",
     "kind": "drink",
     "price": 2,
-    "tray": [
-      {
-        "item": "glass",
-        "state": "drpepper"
-      }
-    ]
+    "tray": [{ "item": "glass", "state": "drpepper" }]
   }
 ]

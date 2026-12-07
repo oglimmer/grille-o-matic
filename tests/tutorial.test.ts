@@ -26,12 +26,12 @@ describe('tutorial (day 0)', () => {
     until(w, idle(w));
   };
 
-  it('one patient guest orders a burger with ketchup, and the steps lead to serving it', () => {
+  it('one patient guest orders a hotdog, and the steps lead to serving it', () => {
     const w = new World(loadContent(), 0, 1);
     run(w, 8);
     expect(w.state.guests).toHaveLength(1);
     expect(w.state.guests[0]!.order).toEqual({
-      dishes: [{ recipe: 'burger', extras: ['ketchup'] }],
+      dishes: [{ recipe: 'hotdog', extras: [] }],
       drink: null,
     });
     const seen: string[] = [];
@@ -40,20 +40,23 @@ describe('tutorial (day 0)', () => {
     note();
     doCmd(w, 'tray_dispenser', (l) => /tray/i.test(l));
     note();
-    doCmd(w, 'fridge', (l) => /patty/i.test(l));
+    doCmd(w, 'fridge', (l) => l === 'Take Frankfurter');
     note();
-    doCmd(w, 'pan_1', (l) => /patty/i.test(l));
+    doCmd(w, 'cutting_table', (l) => /^put frankfurter/i.test(l));
     note();
-    doCmd(w, 'pantry', (l) => /^take bun$/i.test(l));
+    doCmd(w, 'cutting_table', (l) => /^take frankfurter/i.test(l));
     note();
-    const bun = w.state.robot.fridge.find((i) => i.id === 'bun')!;
-    expect(w.enqueue({ action: 'move', station: '', uid: bun.uid })).toBeNull();
-    until(w, idle(w));
+    doCmd(w, 'pot_1', (l) => /frankfurter/i.test(l));
     note();
-    until(w, () => w.state.stations.pan_1!.some((i) => i.state === 'cooked'));
-    doCmd(w, 'pan_1', (l) => /patty/i.test(l));
+    doCmd(w, 'pantry', (l) => l === 'Take Brötchen');
     note();
-    doCmd(w, 'sauce_ketchup', () => true);
+    doCmd(w, 'cutting_table', (l) => /^put brötchen/i.test(l));
+    doCmd(w, 'cutting_table', (l) => /^take brötchen/i.test(l));
+    note();
+    until(w, () => w.state.stations.pot_1!.some((i) => i.state === 'boiled'));
+    doCmd(w, 'pot_1', (l) => /frankfurter/i.test(l));
+    note();
+    doCmd(w, 'sauce_3', (l) => l === 'Add Senf');
     note();
     doCmd(w, 'delivery_counter', (l) => /guest #1/i.test(l));
     note();

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import type { Station } from '../sim/content';
-import type { Db } from '../sim/items';
+import { sauceAt, type Db } from '../sim/items';
 import type { State } from '../sim/state';
 import { progressOf } from '../sim/stations';
+import { colorOf } from './assets';
 import { variantColor } from './stationViews';
 
 // Small particle effects (PLAN M4): steam on pots and pans, oil bubbles in fryers, smoke when food
@@ -166,7 +167,13 @@ export function createFx(scene: THREE.Scene, db: Db) {
 
         const pressing = r?.phase === 'act' && r.cmd.station === st.id;
         if (pressing && st.type === 'sauce')
-          emit(`${st.id}/drop`, 'drop', st, 0.02, variantColor(st.variant));
+          emit(
+            `${st.id}/drop`,
+            'drop',
+            st,
+            0.02,
+            new THREE.Color(colorOf(sauceAt(s, db, st.id)?.visual.portion ?? '')).getHex(),
+          );
         const stream = streams.get(st.id);
         if (stream) {
           const k = pressing ? r.t / Math.max(r.duration, 1e-6) : 1;

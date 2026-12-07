@@ -83,3 +83,5 @@ date,provider,asset,task,units
 2026-12-06T19:55:52.177Z,tripo,guest_worker,02870ebb-0a92-4cc5-8676-a38e8cc5fe9e,25
 2026-12-06T19:55:53.046Z,tripo,guest_worker,2bee4c61-621d-4ca8-b0ae-68903ce8f204,created
 2026-12-06T19:56:05.910Z,tripo,guest_worker,2bee4c61-621d-4ca8-b0ae-68903ce8f204,40
+2026-12-07T18:55:45.512Z,tripo,sauce_switch,45f5b194-ce01-4a69-a67b-a9eed2da3d90,created
+2026-12-07T18:56:43.376Z,tripo,sauce_switch,45f5b194-ce01-4a69-a67b-a9eed2da3d90,30

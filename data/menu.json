@@ -1,24 +1,84 @@
 [
   {
     "day": 1,
-    "recipes": ["burger", "fries", "soda_coke", "soda_sprite", "soda_drpepper"]
+    "recipes": [
+      "kaese_broetchen",
+      "roastbeef_broetchen",
+      "schinken_kaese_broetchen",
+      "frites_mayo",
+      "pizza",
+      "soda_coke",
+      "soda_sprite",
+      "soda_drpepper"
+    ]
   },
   {
     "day": 2,
-    "recipes": ["burger", "fries", "hotdog", "soda_coke", "soda_sprite", "soda_drpepper"]
+    "recipes": [
+      "kaese_broetchen",
+      "roastbeef_broetchen",
+      "schinken_kaese_broetchen",
+      "frites_mayo",
+      "pizza",
+      "hotdog",
+      "ei_zwiebel_broetchen",
+      "gulasch_burger",
+      "hamburger_einfach",
+      "soda_coke",
+      "soda_sprite",
+      "soda_drpepper"
+    ]
   },
   {
     "day": 3,
-    "recipes": ["burger", "fries", "hotdog", "soup", "soda_coke", "soda_sprite", "soda_drpepper"]
+    "recipes": [
+      "kaese_broetchen",
+      "roastbeef_broetchen",
+      "schinken_kaese_broetchen",
+      "frites_mayo",
+      "pizza",
+      "hotdog",
+      "ei_zwiebel_broetchen",
+      "gulasch_burger",
+      "hamburger_einfach",
+      "gesund_broetchen",
+      "big_brunch",
+      "huehnerkeule",
+      "bratfisch",
+      "big_burger",
+      "big_dinner",
+      "omelett",
+      "soda_coke",
+      "soda_sprite",
+      "soda_drpepper"
+    ]
   },
   {
     "day": 4,
     "recipes": [
-      "burger",
-      "fries",
-      "hotdog",
-      "soup",
+      "kaese_broetchen",
+      "roastbeef_broetchen",
+      "schinken_kaese_broetchen",
+      "frites_mayo",
       "pizza",
+      "hotdog",
+      "ei_zwiebel_broetchen",
+      "gulasch_burger",
+      "hamburger_einfach",
+      "gesund_broetchen",
+      "big_brunch",
+      "huehnerkeule",
+      "bratfisch",
+      "big_burger",
+      "big_dinner",
+      "omelett",
+      "zunge",
+      "frikandeau",
+      "bigs_bunny",
+      "kotelett",
+      "tbone",
+      "halbes_haehnchen",
+      "herzhafter_brunch",
       "soda_coke",
       "soda_sprite",
       "soda_drpepper"

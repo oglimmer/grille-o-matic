@@ -58,6 +58,7 @@ export function cloneModel(src: THREE.Object3D): { root: THREE.Object3D; meshes:
  * Recolors the strongly colored parts of a textured material (the red sauce bottle, the soda panel)
  * to `color`; grey steel stays as it is. Used for station variants that share one model.
  */
+/** Returns the tint colour: set it later to recolour without a recompile. */
 export function tintSaturated(mat: THREE.MeshStandardMaterial, color: THREE.ColorRepresentation) {
   const uTint = { value: new THREE.Color(color) };
   mat.onBeforeCompile = (shader) => {
@@ -92,5 +93,6 @@ vec3 kr_hsv2rgb(vec3 c) {
 }`,
       );
   };
-  mat.customProgramCacheKey = () => `tint-${uTint.value.getHexString()}`;
+  mat.customProgramCacheKey = () => 'tint'; // the colour is a uniform, so one program fits all
+  return uTint.value;
 }
