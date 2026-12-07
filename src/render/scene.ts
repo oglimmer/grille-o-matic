@@ -98,6 +98,10 @@ export function createScene(container: HTMLElement) {
     renderer.setSize(window.innerWidth, window.innerHeight);
     labels.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / window.innerHeight;
+    // Upright screens: open the view up, so they show the same width of kitchen as a square screen.
+    camera.fov = THREE.MathUtils.radToDeg(
+      2 * Math.atan(Math.tan(Math.PI / 8) / Math.min(1, camera.aspect)),
+    );
     camera.updateProjectionMatrix();
   };
   window.addEventListener('resize', resize);

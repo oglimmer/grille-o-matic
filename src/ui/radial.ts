@@ -35,14 +35,16 @@ export function createRadial(world: World, onError: (msg: string) => void) {
     el.hidden = false;
     const opts = world.options(stationId);
     // Long lists (fridge, pantry) as a grid of 4 columns from the click point down, like shelves.
-    const grid = opts.length > GRID_FROM;
+    // Upright phones have no room for a circle or 4 columns: always a grid, of 2 columns.
+    const narrow = innerWidth < 500;
+    const cols = narrow ? 2 : 4;
+    const grid = narrow || opts.length > GRID_FROM;
     const R = grid ? 0 : Math.min(Math.max(115, opts.length * 24), (innerHeight - 100) / 2); // fits small phones
-    const rowsBelow = grid ? 50 * Math.ceil(opts.length / 4) : 0;
-    const cx = Math.min(
-      Math.max(x, R + (grid ? 350 : 110)),
-      window.innerWidth - R - (grid ? 350 : 110),
-    );
+    const rowsBelow = grid ? 50 * Math.ceil(opts.length / cols) : 0;
+    const fit = (v: number, half: number) => Math.min(Math.max(v, half), innerWidth - half);
+    const cx = fit(x, grid ? cols * 87.5 : R + 110);
     const cy = Math.min(Math.max(y, R + 40), window.innerHeight - R - rowsBelow - 40);
+    x = fit(x, 100); // one button under the pointer stays on the screen
 
     // No station name in the middle; one choice or a note goes right under the pointer.
     if (!opts.length) {
@@ -54,8 +56,12 @@ export function createRadial(world: World, onError: (msg: string) => void) {
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / opts.length;
       button(
         cmd.label ?? cmd.action,
-        opts.length === 1 ? x : grid ? cx + ((i % 4) - 1.5) * 175 : cx + R * Math.cos(a),
-        opts.length === 1 ? y : grid ? cy + 50 * Math.floor(i / 4) : cy + R * Math.sin(a),
+        opts.length === 1
+          ? x
+          : grid
+            ? cx + ((i % cols) - (cols - 1) / 2) * 175
+            : cx + R * Math.cos(a),
+        opts.length === 1 ? y : grid ? cy + 50 * Math.floor(i / cols) : cy + R * Math.sin(a),
         'radial-opt',
       ).onclick = () => {
         const err = world.enqueue(cmd);

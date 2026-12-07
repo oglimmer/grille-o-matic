@@ -431,8 +431,8 @@ canvas {
   font: inherit;
 }
 
-/* Phones sideways: smaller boxes, no tip text, the button row stays clear of the robot strip. */
-@media (max-height: 500px) {
+/* Phones (sideways or upright): smaller boxes, no tip text. */
+@media (max-height: 500px), (max-width: 600px) {
   body {
     font-size: 12px;
   }
@@ -460,6 +460,7 @@ canvas {
     bottom: 48px;
     left: 6px;
   }
+  /* The button row stays clear of the robot strip. */
   #queue {
     bottom: 6px;
     left: 6px;
@@ -479,16 +480,87 @@ canvas {
   }
 }
 
-/* Phones upright: the kitchen does not fit, so ask to turn the phone. */
+/* Phones upright: the boxes stack in full-width rows, score and orders at the top, robot and buttons
+   at the bottom. They are in the page flow, so a box that grows pushes its neighbours, never covers them. */
 @media (orientation: portrait) and (max-width: 600px) {
-  body::after {
-    content: '↻ Please turn your phone sideways';
+  body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-sizing: border-box;
+    padding: 6px;
+  }
+  canvas {
     position: fixed;
     inset: 0;
-    z-index: 100;
-    display: grid;
-    place-items: center;
-    background: #111827;
-    font-size: 20px;
+  }
+  #hud,
+  #orders,
+  #tutorial,
+  #toasts,
+  #inventory,
+  #queue,
+  #help {
+    position: relative;
+    inset: auto;
+    transform: none;
+    max-width: none;
+  }
+  #hud {
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  #orders {
+    display: flex;
+    gap: 12px;
+    width: auto;
+    max-height: none;
+  }
+  .order {
+    flex: none;
+    border-top: 0;
+    padding: 0;
+  }
+  #orders p {
+    margin: 0;
+  }
+  #tutorial {
+    order: 1;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  #toasts {
+    order: 2;
+    align-self: center;
+  }
+  #inventory,
+  #queue,
+  #help {
+    order: 3;
+  }
+  #inventory {
+    margin-top: auto; /* the free space goes here: all below sits at the bottom */
+  }
+  #help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #help button {
+    flex: 1;
+    margin: 0;
+    min-height: 32px;
+  }
+  #summary .card {
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    padding: 16px;
+  }
+  #summary .card a,
+  #summary .card button {
+    margin: 4px;
+  }
+  #book .card {
+    padding: 12px;
   }
 }
