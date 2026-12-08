@@ -1,3 +1,9 @@
+/* Touch screens: a fast double tap must not zoom the page (iOS ignores user-scalable=no). */
+html,
+body,
+button {
+  touch-action: manipulation;
+}
 body {
   font:
     14px/1.35 system-ui,
@@ -430,6 +436,9 @@ canvas {
 #help kbd {
   font: inherit;
 }
+#help .menu-btn {
+  display: none;
+}
 
 /* Phones (sideways or upright): smaller boxes, no tip text. */
 @media (max-height: 500px), (max-width: 600px) {
@@ -477,6 +486,29 @@ canvas {
   }
   #help button {
     padding: 6px 8px;
+  }
+  /* Only turn, view and recipes stay in the row; the rest is behind ☰. */
+  #help .menu-btn {
+    display: inline-block;
+  }
+  /* The menu opens above the row, so the row and ☰ do not move. */
+  #help .more {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 4px);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 10px;
+    background: rgba(17, 24, 39, 0.92);
+  }
+  #help .more button {
+    margin: 0;
+    min-height: 32px;
+  }
+  #help:not(.open) .more {
+    display: none;
   }
 }
 

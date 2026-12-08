@@ -5,6 +5,12 @@ import type { World } from '../sim/world';
 const FOLLOW = new THREE.Vector3(0, 7.5, 6.5); // about 49° pitch
 const OVERVIEW_POS = new THREE.Vector3(0, 13, 10.5);
 const OVERVIEW_LOOK = new THREE.Vector3(0, 0, 0.8);
+const SWIVEL = Math.PI / 4; // one swivel step: the view turns 45° around the robot
+const UP = new THREE.Vector3(0, 1, 0);
+// Swivelled, the view frames that side wall (x ±5.4) instead of the robot, so far stations can be clicked.
+const SIDE = new THREE.Vector3(3.8, 0.8, -0.8);
+const SIDE_PULL = 0.8; // 1 = only the wall, 0 = only the robot
+const SIDE_ZOOM = 1.2; // swivelled, the camera is 20% farther away, so the whole wall fits
 
 /**
  * Smoothed follow cam, framing the station the robot works at, Tab overview, fading occluders.
@@ -29,10 +35,16 @@ export function createCameraRig(
   const ray = new THREE.Raycaster();
   const robotPoint = new THREE.Vector3();
   let first = true;
+  const side = new THREE.Vector3();
+  let swivel = 0; // -1 right, 0 middle, 1 left
 
   return {
     toggleOverview() {
       overview = !overview;
+    },
+    /** Follow / overview: turn the view one step left (1) or right (-1), up to 45° each side. */
+    swivel(dir: 1 | -1) {
+      swivel = Math.max(-1, Math.min(1, swivel + dir));
     },
     /** Free-camera turn / zoom / pan speed (settings). */
     setSpeed(k: number) {
@@ -57,11 +69,20 @@ export function createCameraRig(
       if (controls.enabled) controls.update();
       else if (overview) {
         wantLook.copy(OVERVIEW_LOOK);
-        wantPos.copy(OVERVIEW_POS);
+        wantPos
+          .copy(OVERVIEW_POS)
+          .sub(OVERVIEW_LOOK)
+          .applyAxisAngle(UP, swivel * SWIVEL)
+          .add(OVERVIEW_LOOK);
       } else {
         wantLook.set(robotPos.x, 0.8, robotPos.z);
         if (st) wantLook.lerp(new THREE.Vector3(st.position[0], 0.8, st.position[2]), 0.4);
-        wantPos.copy(wantLook).add(FOLLOW);
+        if (swivel) wantLook.lerp(side.set(-swivel * SIDE.x, SIDE.y, SIDE.z), SIDE_PULL);
+        wantPos
+          .copy(FOLLOW)
+          .applyAxisAngle(UP, swivel * SWIVEL)
+          .multiplyScalar(swivel ? SIDE_ZOOM : 1)
+          .add(wantLook);
       }
       if (!controls.enabled) {
         const k = first ? 1 : 1 - Math.exp(-dt * 4);

@@ -77,7 +77,11 @@ window.addEventListener('keydown', (e) => {
     clearTimeout(hideLabels); // the player chose: the auto-hide must not undo it
     document.body.classList.toggle('no-station-labels');
   }
-  if (e.key !== 'Tab' || cam.free) return;
+  if (cam.free) return;
+  // Q / E: swivel the follow view to look left / right, so the side walls face the camera.
+  if (e.key === 'q' || e.key === 'Q') cam.swivel(1);
+  if (e.key === 'e' || e.key === 'E') cam.swivel(-1);
+  if (e.key !== 'Tab') return;
   e.preventDefault();
   cam.toggleOverview();
 });
