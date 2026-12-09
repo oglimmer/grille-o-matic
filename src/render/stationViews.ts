@@ -48,6 +48,11 @@ const PART: Partial<Record<Station['type'], string>> = {
   sauce: 'part_pump',
   soda: 'part_nozzle',
 };
+/** Where items sit, metres up, where the model's top is not the surface (measured on the models). */
+const ITEM_Y: Partial<Record<Station['type'], number>> = {
+  oven: 0.48, // inside, on the floor behind the door (door spans y 0.42..1.07, see oven.yaml)
+  cutting: 0.82, // on the board (top 0.81); other parts of the model go up to 0.9
+};
 const VARIANT_COLORS: Record<string, number> = {
   ketchup: 0xd01010,
   mustard: 0xe0c010,
@@ -137,7 +142,7 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
     g.add(ring);
 
     const items = new THREE.Group();
-    items.position.set(0, look.h + 0.04, 0.1);
+    items.position.set(0, ITEM_Y[st.type] ?? look.h + 0.04, 0.1);
     g.add(items);
 
     // Rest pose of the moving part, and its current motion value (0..1, damped).
