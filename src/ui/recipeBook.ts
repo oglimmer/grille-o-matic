@@ -1,8 +1,39 @@
-import { nameOf, prepSteps } from '../sim/items';
+import { nameOf, prepSteps, type Db } from '../sim/items';
 import type { World } from '../sim/world';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const WHERE: Record<string, string> = { pan: 'pan', pot: 'pot', oven: 'oven', fryer: 'fryer' };
+const WHERE: Record<string, string> = {
+  wash: 'wash table',
+  cutting: 'cutting table',
+  pan: 'pan',
+  pot: 'pot',
+  oven: 'oven',
+  fryer: 'fryer',
+};
+
+/**
+ * How to make one dish part: its prep steps, or which sauce dispenser.
+ * `detail` adds the station and time of each step (the recipe book); without it, just the steps.
+ */
+export function howTo(db: Db, item: string, state: string | undefined, detail = true): string {
+  const def = db.item.get(item);
+  if (def && db.station.get(def.source)?.type === 'sauce') {
+    if (!detail) return 'sauce';
+    // One item per dispenser and sauce set.
+    const same = db.content.items.filter((i) => i.source === def.source);
+    return `sauce dispenser ${def.source.replace('sauce_', '')}, set ${same.indexOf(def) + 1}`;
+  }
+  const steps = prepSteps(db, item, state ?? def?.initial ?? '');
+  return steps.length
+    ? steps
+        .map((s) =>
+          detail && WHERE[s.station]
+            ? `${s.state} <i>(${WHERE[s.station]} ${s.time} s)</i>`
+            : s.state,
+        )
+        .join(' → ')
+    : 'ready to use';
+}
 
 /** Recipe book: today's dishes, each part with its prep steps. The game waits while it is open. */
 export function createRecipeBook(world: World) {
@@ -11,25 +42,8 @@ export function createRecipeBook(world: World) {
   el.addEventListener('click', (e) => e.target === el && close());
 
   const part = (item: string, state: string | undefined, n: number) => {
-    const db = world.db;
-    const def = db.item.get(item);
     const count = n > 1 ? `${n}× ` : '';
-    let how: string;
-    if (def && db.station.get(def.source)?.type === 'sauce') {
-      // One item per dispenser and sauce set.
-      const same = db.content.items.filter((i) => i.source === def.source);
-      how = `sauce dispenser ${def.source.replace('sauce_', '')}, set ${same.indexOf(def) + 1}`;
-    } else {
-      const steps = prepSteps(db, item, state ?? def?.initial ?? '');
-      how = steps.length
-        ? steps
-            .map((s) =>
-              WHERE[s.station] ? `${s.state} <i>(${WHERE[s.station]} ${s.time} s)</i>` : s.state,
-            )
-            .join(' → ')
-        : 'ready to use';
-    }
-    return `<li><b>${count}${esc(nameOf(db, item))}</b>: ${how}</li>`;
+    return `<li><b>${count}${esc(nameOf(world.db, item))}</b>: ${howTo(world.db, item, state)}</li>`;
   };
 
   const render = () => {
@@ -71,5 +85,5 @@ export function createRecipeBook(world: World) {
     }
   });
 
-  return { toggle, isOpen };
+  return { toggle, isOpen, close };
 }

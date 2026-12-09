@@ -54,6 +54,21 @@ export function recordScore(day: number, score: number): boolean {
   return true;
 }
 
+/** Training: best time in seconds per recipe id, only for dishes served without mistakes. */
+export const loadBestTimes = () => read<Record<string, number>>('kr.trainBest', {});
+/** Stores the time if it beats the dish's best. Returns true for a new best. */
+export function recordTime(recipe: string, seconds: number): boolean {
+  const best = loadBestTimes();
+  if ((best[recipe] ?? Infinity) <= seconds) return false;
+  write('kr.trainBest', { ...best, [recipe]: seconds });
+  return true;
+}
+/** m:ss */
+export const clock = (seconds: number) => {
+  const t = Math.round(seconds);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+};
+
 /** The settings form; `onChange` gets the new settings after every change (already saved). */
 export function settingsForm(s: Settings, onChange: (s: Settings) => void): HTMLElement {
   const el = document.createElement('div');

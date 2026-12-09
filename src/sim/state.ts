@@ -6,8 +6,11 @@ export interface ItemInst {
   state: string;
   /** Seconds spent in the current station process. */
   timer: number;
-  /** Sim time when the item was last taken out of a station (for freshness). */
-  leftAt: number | null;
+  /**
+   * Sim time when the item last came out of a heating station (pan, pot, oven, fryer); null if it
+   * was never heated. Hot food goes cold STALE_AFTER seconds later, whatever is done to it after.
+   */
+  hotAt: number | null;
 }
 
 /**
@@ -93,6 +96,17 @@ export interface ServeResult {
   stale: number;
 }
 
+/** Training mode: one chosen dish, no guests; serving at the delivery counter scores it. */
+export interface Training {
+  recipe: string;
+  /** Set when the dish was served; the run ends then. */
+  result?: ServeResult;
+  /** Sim seconds from start to serve. */
+  time?: number;
+  /** Recipe parts that were not on the served tray. */
+  missing?: string[];
+}
+
 export interface State {
   time: number;
   nextUid: number;
@@ -108,6 +122,7 @@ export interface State {
   /** No new guests after the shift time; the last guests can still be served. */
   shiftOver: boolean;
   ended: boolean;
+  training: Training | null;
 }
 
 export type SimEvent =
@@ -118,6 +133,7 @@ export type SimEvent =
   | { type: 'commandDone'; cmd: Command }
   | { type: 'commandFailed'; cmd: Command; reason: string }
   | { type: 'shiftOver' }
-  | { type: 'shiftEnded' };
+  | { type: 'shiftEnded' }
+  | { type: 'trainingDone'; result: ServeResult; time: number };
 
 export type Emit = (e: SimEvent) => void;

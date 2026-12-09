@@ -210,7 +210,7 @@ export function createRobotView(scene: THREE.Scene, db: Db, models: Models) {
         if (c.carry === 'out') inHand = holderOf(s, uid)?.find((i) => i.uid === uid);
         else if (act.cmd.item) {
           const def = db.item.get(act.cmd.item);
-          if (def) inHand = { uid: -1, id: def.id, state: def.initial, timer: 0, leftAt: null };
+          if (def) inHand = { uid: -1, id: def.id, state: def.initial, timer: 0, hotAt: null };
         } else inHand = s.stations[st.id]?.find((i) => i.uid === uid);
       }
       const hv = inHand ? visualOf(db, inHand) : '';

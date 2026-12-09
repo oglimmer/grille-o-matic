@@ -54,6 +54,6 @@ A served tray is matched to the guest's order:
 - A dish **matches** when every non-optional requirement is on the tray in the right state, and the requested sauces are there.
 - **Pay** = the sum of `price` of matched dishes.
 - **Speed tip** = Pay × 0.5 × (patience left ÷ starting patience), rounded.
-- **Freshness**: a cooked item that left its station more than 30 s before serving takes 1 off the pay (once per item).
+- **Freshness**: food that was heated (taken out of a pan, pot, oven or fryer) is hot. If it came out of the heat more than 60 s before serving, it is cold and takes 1 off the pay (once per item). What happens after the heat (seasoning, cutting) does not reset the clock. Food that was never heated never goes cold.
 - **Mistakes**: each burnt item, wrong item or missing dish costs 1. The score for a tray never goes below 0.
 - The guest leaves after being served, even if the tray was wrong.

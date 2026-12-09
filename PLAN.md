@@ -232,6 +232,8 @@ Initial menu: burger, fries, hot dog, pizza (oven), soup (pot), soda (coke/sprit
   - low / medium / high: pixel ratio 1 / 1.5 / 2, particles 35 / 70 / 100 %. The game has no shadows yet, so there is nothing to switch.
 - [x] Persist the best scores in localStorage (wrapped in try/catch)
   - `kr.best` per day; the summary says "New best!"; the menu shows each day's best and unlocks the next day.
+- [x] Training mode: pick a day, then a dish from that day; cook it with no guests and no shift clock
+  - Menu → Training (`?training`, `?training=N`), run with `?day=N&train=<recipe>`. Serving at the delivery counter scores the tray against the dish (`State.training`) and ends the run; the result card shows time, pay, missing parts, burnt and thrown-away items, and the best time per dish (`kr.trainBest`, only for dishes without mistakes).
 - [ ] Deploy: static build in a container image → K3s (ingress + TLS)
   - Helm chart `helm/grille-o-matic`, `Dockerfile` (nginx-unprivileged), `nginx.conf`, `./oglimmer.sh build|helm` (same pattern as space-taxi).
 - **Accept:** a new player gets through the tutorial and day 1 without help; Lighthouse performance score of 80 or more on desktop

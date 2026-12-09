@@ -1,9 +1,10 @@
 import { colorOf } from '../render/assets';
 import { stationTitle } from '../render/stationViews';
 import { itemLabel, nameOf, visualOf } from '../sim/items';
-import type { ItemInst, SimEvent } from '../sim/state';
+import type { ItemInst, ServeResult, SimEvent } from '../sim/state';
 import { atCounter } from '../sim/guests';
-import { recordScore } from './settings';
+import { howTo } from './recipeBook';
+import { clock, loadBestTimes, recordScore, recordTime } from './settings';
 import type { World } from '../sim/world';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -89,21 +90,25 @@ export function createPanels(world: World) {
     const fresh = d.newToday.length
       ? `<p class="new">New today: <b>${d.newToday.map((r) => esc(recipeName(r))).join(', ')}</b></p>`
       : '';
-    const body =
-      d.day === 0
+    const body = d.training
+      ? `<h2>Training</h2><p>Cook <b>${esc(recipeName(d.training))}</b>. No guests, no hurry: the clock only measures you.</p>
+      <p>Serve it at the delivery counter. Press <b>R</b> for the recipe book.</p>`
+      : d.day === 0
         ? `<h2>Tutorial</h2><p>Cook one hotdog for one guest.</p>
       <p>The yellow box at the top tells you each step.</p>`
         : `<h2>Day ${d.day}</h2>
       <p>Shift ${Math.round(d.difficulty.shiftSeconds / 60)} min · up to ${d.difficulty.maxGuests} guests at once</p>
       <p>Menu: ${d.menu.map((r) => esc(recipeName(r))).join(', ')}</p>${fresh}`;
     el.innerHTML = `<div class="card">${body}
-      <p><button>${d.day === 0 ? 'Start' : 'Start the shift'}</button></p></div>`;
+      <p><button>${d.day === 0 || d.training ? 'Start' : 'Start the shift'}</button></p></div>`;
     const start = () => {
       el.remove();
       removeEventListener('keydown', key);
       onStart();
     };
     const key = (e: KeyboardEvent) => {
+      // The card was cleared without starting (the player went elsewhere): stop listening.
+      if (!el.isConnected) return removeEventListener('keydown', key);
       if (e.key === 'Enter' || e.key === ' ') start();
     };
     el.querySelector('button')!.addEventListener('click', start);
@@ -120,6 +125,34 @@ export function createPanels(world: World) {
       <p class="big">Score ${s.score}${best ? ' <span class="new">New best!</span>' : ''}</p>
       <p>Served ${s.stats.served} · Tips ${s.stats.tips} · Lost ${s.stats.lost} · Burnt ${s.stats.burnt} · Wasted ${s.stats.wasted}</p>
       <p><a href="?day=${world.day.day}">Play again</a> <a href="?day=${world.day.day + 1}">Next day</a> <a href="./">Menu</a></p></div>`;
+    document.body.append(el);
+  }
+
+  /** Training result: time, pay, mistakes; then same dish, another dish or the menu. */
+  function trainingSummary(r: ServeResult, time: number) {
+    const d = world.day;
+    const id = d.training!;
+    const s = world.state;
+    const clean = r.penalty === 0 && r.missing.length === 0;
+    const before = loadBestTimes()[id];
+    const best = clean && recordTime(id, time);
+    const price = world.db.recipe.get(id)?.price ?? 0;
+    const mistakes = [
+      ...(r.missing.length
+        ? [`Missing: ${(s.training?.missing ?? r.missing).map(esc).join(', ')}`]
+        : []),
+      ...(r.wrong.length ? [`Not in the recipe: ${r.wrong.map(esc).join(', ')}`] : []),
+      ...(r.stale ? [`Went cold: ${r.stale}`] : []),
+    ];
+    const el = document.createElement('div');
+    el.id = 'summary';
+    el.innerHTML = `<div class="card"><h2>${esc(recipeName(id))}</h2>
+      <p class="big">${clock(time)}${best ? ' <span class="new">New best time!</span>' : ''}</p>
+      ${before !== undefined && !best ? `<p>Best time ${clock(before)}</p>` : ''}
+      <p>${clean ? 'Perfect dish' : 'Mistakes'} · Pay ${r.pay} of ${price}${r.penalty ? ` · −${r.penalty}` : ''}</p>
+      ${mistakes.map((m) => `<p class="bad">${m}</p>`).join('')}
+      <p>Burnt ${s.stats.burnt} · Thrown away ${s.stats.wasted}</p>
+      <p><a href="?day=${d.day}&train=${id}">Same again</a> <a href="?training=${d.day}">Another dish</a> <a href="./">Menu</a></p></div>`;
     document.body.append(el);
   }
 
@@ -147,34 +180,56 @@ export function createPanels(world: World) {
         );
       } else if (e.type === 'shiftOver') toast('Shift is over: serve the last guests', 'good');
       else if (e.type === 'shiftEnded') summary();
+      else if (e.type === 'trainingDone') trainingSummary(e.result, e.time);
     },
     sync() {
       const s = world.state;
-      const left = Math.ceil(world.timeLeft);
-      const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-      hud.set(
-        `<b>Day ${world.day.day}</b> · ${s.shiftOver ? 'last guests' : `${clock} left`} · <b>Score ${s.score}</b>` +
-          ` · Served ${s.stats.served} · Lost ${s.stats.lost} · Burnt ${s.stats.burnt}`,
-      );
+      const train = world.day.training;
+      if (train) {
+        hud.set(
+          `<b>Training</b> · ${esc(recipeName(train))} · ${clock(s.training?.time ?? s.time)} · Burnt ${s.stats.burnt}`,
+        );
+        // Every part with all its prep steps (as in the recipe book); ticked once it is on the tray.
+        const pool = [...(s.robot.tray?.stack ?? [])];
+        const parts = world.db.recipe.get(train)!.tray.map((t) => {
+          const i = pool.findIndex((it) => it.id === t.item && (!t.state || it.state === t.state));
+          const done = i >= 0;
+          if (done) pool.splice(i, 1);
+          return `<li${done ? ' class="done"' : ''}><b>${done ? '✓ ' : ''}${esc(nameOf(world.db, t.item))}</b>: ${howTo(world.db, t.item, t.state, false)}</li>`;
+        });
+        orders.el.classList.add('training');
+        orders.set(
+          `<h3>Training</h3><div class="order"><div class="order-head">${esc(recipeName(train))}</div>
+            <ul>${parts.join('')}</ul></div><p class="muted">Serve at the delivery counter</p>`,
+        );
+      } else {
+        orders.el.classList.remove('training');
+        const left = Math.ceil(world.timeLeft);
+        const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        hud.set(
+          `<b>Day ${world.day.day}</b> · ${s.shiftOver ? 'last guests' : `${time} left`} · <b>Score ${s.score}</b>` +
+            ` · Served ${s.stats.served} · Lost ${s.stats.lost} · Burnt ${s.stats.burnt}`,
+        );
 
-      orders.set(
-        '<h3>Orders</h3>' +
-          (s.guests
-            .filter(atCounter)
-            .map((g) => {
-              const k = g.patience / g.patienceMax;
-              const lines = g.order.dishes.map(
-                (d) =>
-                  `<li>${esc(recipeName(d.recipe))}${d.extras.length ? ` <small>+ ${d.extras.map((x) => nameOf(world.db, x)).join(', ')}</small>` : ''}</li>`,
-              );
-              if (g.order.drink) lines.push(`<li>${esc(recipeName(g.order.drink))}</li>`);
-              const status = g.phase === 'arriving' ? ' <small>(coming)</small>' : '';
-              return `<div class="order"><div class="order-head">Guest #${g.id}${status}</div>
-                <div class="bar ${k < 0.3 ? 'low' : ''}"><i style="width:${k * 100}%"></i></div>
-                <ul>${lines.join('')}</ul></div>`;
-            })
-            .join('') || '<p class="muted">No guests yet</p>'),
-      );
+        orders.set(
+          '<h3>Orders</h3>' +
+            (s.guests
+              .filter(atCounter)
+              .map((g) => {
+                const k = g.patience / g.patienceMax;
+                const lines = g.order.dishes.map(
+                  (d) =>
+                    `<li>${esc(recipeName(d.recipe))}${d.extras.length ? ` <small>+ ${d.extras.map((x) => nameOf(world.db, x)).join(', ')}</small>` : ''}</li>`,
+                );
+                if (g.order.drink) lines.push(`<li>${esc(recipeName(g.order.drink))}</li>`);
+                const status = g.phase === 'arriving' ? ' <small>(coming)</small>' : '';
+                return `<div class="order"><div class="order-head">Guest #${g.id}${status}</div>
+                  <div class="bar ${k < 0.3 ? 'low' : ''}"><i style="width:${k * 100}%"></i></div>
+                  <ul>${lines.join('')}</ul></div>`;
+              })
+              .join('') || '<p class="muted">No guests yet</p>'),
+        );
+      }
 
       const r = s.robot;
       const tray = r.tray

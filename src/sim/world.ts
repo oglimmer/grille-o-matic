@@ -18,6 +18,8 @@ export interface DayRules {
   newToday: string[];
   /** Tutorial (day 0): every guest orders this. */
   fixedOrder?: Order;
+  /** Training mode: the recipe to cook. No guests, no shift clock. */
+  training?: string;
 }
 
 /** Day 0: one patient guest who wants one hotdog (ui/tutorial.ts guides the player). */
@@ -52,19 +54,33 @@ function slowBurn(content: Content, k: number): Content {
 }
 
 export class World {
+  /** Kept as one object across resets: the views hold on to it. */
   readonly db: Db;
-  readonly day: DayRules;
-  state: State;
-  private rng: Rng;
+  day!: DayRules;
+  state!: State;
+  private readonly content: Content;
+  private rng!: Rng;
   private acc = 0;
   private events: SimEvent[] = [];
   private emit = (e: SimEvent) => void this.events.push(e);
 
-  constructor(content: Content, day = 1, seed = 1) {
+  /** `training`: a dish recipe id; the world then runs training mode (see DayRules.training). */
+  constructor(content: Content, day = 1, seed = 1, training?: string) {
+    this.content = content;
+    this.db = makeDb(content);
+    this.reset(day, seed, training);
+  }
+
+  /** Start over with a new day or training run, in place (no page reload, the views stay). */
+  reset(day = 1, seed = 1, training?: string) {
+    const content = this.content;
     // Tutorial: burning and going stale take 100x longer, so nothing is lost while learning.
-    this.db = makeDb(day === 0 ? slowBurn(content, 100) : content);
+    Object.assign(this.db, makeDb(day === 0 ? slowBurn(content, 100) : content));
     if (day === 0) this.db.staleAfter = STALE_AFTER * 100;
+    else delete this.db.staleAfter;
     this.rng = mulberry32(seed);
+    this.acc = 0;
+    this.events.length = 0;
     this.day =
       day === 0
         ? {
@@ -81,18 +97,30 @@ export class World {
             newToday: [],
             fixedOrder: TUTORIAL_ORDER,
           }
-        : {
-            day,
-            difficulty: forDay(content.difficulty, day),
-            menu: forDay(content.menu, day).recipes,
-            newToday: forDay(content.menu, day).recipes.filter(
-              (r) => day > 1 && !forDay(content.menu, day - 1).recipes.includes(r),
-            ),
-          };
+        : training
+          ? {
+              day,
+              difficulty: {
+                ...forDay(content.difficulty, day),
+                shiftSeconds: Infinity,
+                maxGuests: 0,
+              },
+              menu: [training],
+              newToday: [],
+              training,
+            }
+          : {
+              day,
+              difficulty: forDay(content.difficulty, day),
+              menu: forDay(content.menu, day).recipes,
+              newToday: forDay(content.menu, day).recipes.filter(
+                (r) => day > 1 && !forDay(content.menu, day - 1).recipes.includes(r),
+              ),
+            };
     this.state = {
       time: 0,
       nextUid: 1,
-      robot: { x: 0, z: 0, heading: Math.PI, tray: null, fridge: [], queue: [], current: null },
+      robot: { x: 0, z: 0, heading: 0, tray: null, fridge: [], queue: [], current: null },
       stations: Object.fromEntries(content.stations.map((s) => [s.id, []])),
       sauceSet: 0,
       guests: [],
@@ -102,6 +130,7 @@ export class World {
       stats: { served: 0, lost: 0, burnt: 0, wasted: 0, tips: 0 },
       shiftOver: false,
       ended: false,
+      training: training ? { recipe: training } : null,
     };
   }
 
@@ -226,6 +255,10 @@ export class World {
       } else if (action === 'fill') {
         add({ ...station, action, label: `Fill glass: ${st.variant}` });
       } else if (action === 'serve') {
+        if (pred.training) {
+          const name = this.db.recipe.get(pred.training.recipe)?.name ?? pred.training.recipe;
+          add({ ...station, action, label: `Serve ${name}` });
+        }
         for (const g of pred.guests.filter(atCounter))
           add({ ...station, action, guest: g.id, label: `Serve guest #${g.id}` });
       } else if (action === 'toggle') {

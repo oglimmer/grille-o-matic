@@ -27,8 +27,8 @@
     "price": 4,
     "tray": [
       { "item": "broetchen", "state": "cut" },
-      { "item": "ei", "state": "boiled" },
-      { "item": "perlzwiebel", "state": "cut" }
+      { "item": "ei", "state": "cut" },
+      { "item": "perlzwiebel" }
     ]
   },
   {
@@ -57,13 +57,13 @@
       { "item": "broetchen", "state": "cut" },
       { "item": "salat", "state": "seasoned" },
       { "item": "essiggurke", "state": "cut" },
-      { "item": "perlzwiebel", "state": "cut" },
+      { "item": "perlzwiebel" },
       { "item": "tomate", "state": "cut" }
     ]
   },
   {
-    "id": "big_brunch",
-    "name": "BIG-Brunch",
+    "id": "olis_brunch",
+    "name": "Oli's Brunch",
     "kind": "dish",
     "price": 6,
     "tray": [
@@ -76,8 +76,8 @@
     ]
   },
   {
-    "id": "gulasch_burger",
-    "name": "Gulasch-Burger",
+    "id": "spiesschen_burger",
+    "name": "Spießchen-Burger",
     "kind": "dish",
     "price": 4,
     "tray": [
@@ -129,13 +129,13 @@
     "tray": [
       { "item": "pommes", "state": "deep-fried" },
       { "item": "fischfilet", "state": "seasoned" },
-      { "item": "perlzwiebel", "state": "cut" },
+      { "item": "perlzwiebel" },
       { "item": "mayo" }
     ]
   },
   {
-    "id": "big_burger",
-    "name": "BIG Burger",
+    "id": "olis_burger",
+    "name": "Oli's Burger",
     "kind": "dish",
     "price": 8,
     "tray": [
@@ -148,8 +148,8 @@
     ]
   },
   {
-    "id": "big_dinner",
-    "name": "BIG Dinner",
+    "id": "olis_teller",
+    "name": "Oli's Teller",
     "kind": "dish",
     "price": 9,
     "tray": [
@@ -174,7 +174,7 @@
     "kind": "dish",
     "price": 5,
     "tray": [
-      { "item": "omelett", "state": "fried" },
+      { "item": "ei", "state": "fried" },
       { "item": "spargel", "state": "boiled" },
       { "item": "salatgurke", "state": "cut" }
     ]
@@ -204,8 +204,8 @@
     ]
   },
   {
-    "id": "bigs_bunny",
-    "name": "Big's Bunny",
+    "id": "olis_filet",
+    "name": "Oli's Filet",
     "kind": "dish",
     "price": 7,
     "tray": [
@@ -255,8 +255,8 @@
     ]
   },
   {
-    "id": "herzhafter_brunch",
-    "name": "Herzhafter Brunch",
+    "id": "herzhaftes_dinner",
+    "name": "Herzhaftes Dinner",
     "kind": "dish",
     "price": 10,
     "tray": [

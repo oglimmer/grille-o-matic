@@ -42,10 +42,6 @@ describe('tutorial (day 0)', () => {
     note();
     doCmd(w, 'fridge', (l) => l === 'Take Frankfurter');
     note();
-    doCmd(w, 'cutting_table', (l) => /^put frankfurter/i.test(l));
-    note();
-    doCmd(w, 'cutting_table', (l) => /^take frankfurter/i.test(l));
-    note();
     doCmd(w, 'pot_1', (l) => /frankfurter/i.test(l));
     note();
     doCmd(w, 'pantry', (l) => l === 'Take Brötchen');

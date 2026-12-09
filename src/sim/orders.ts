@@ -2,7 +2,8 @@ import type { Db } from './items';
 import { nameOf } from './items';
 import type { ItemInst, Order, ServeResult, Tray } from './state';
 
-export const STALE_AFTER = 30;
+/** Seconds after leaving a heating station until hot food is cold (ItemInst.hotAt). */
+export const STALE_AFTER = 60;
 export const TIP_SHARE = 0.5;
 
 type Pred = (i: ItemInst) => boolean;
@@ -17,6 +18,18 @@ function consume(pool: ItemInst[], preds: Pred[]): { rest: ItemInst[]; used: Ite
     used.push(...rest.splice(i, 1));
   }
   return { rest, used };
+}
+
+/** Training: the recipe parts not on the tray, e.g. "Frankfurter (boiled)". */
+export function missingParts(db: Db, recipe: string, tray: Tray): string[] {
+  const pool = [...tray.stack];
+  const out: string[] = [];
+  for (const q of db.recipe.get(recipe)?.tray.filter((p) => !p.optional) ?? []) {
+    const i = pool.findIndex((it) => it.id === q.item && (!q.state || it.state === q.state));
+    if (i >= 0) pool.splice(i, 1);
+    else out.push(q.state ? `${nameOf(db, q.item)} (${q.state})` : nameOf(db, q.item));
+  }
+  return out;
 }
 
 /** Score a tray against an order. Rules: docs/rules.md "Scoring". */
@@ -71,7 +84,7 @@ export function scoreTray(
   const wrong = pool.filter((i) => !(i.id === 'glass' && i.state === 'empty'));
   const stale = used.filter(
     (i) =>
-      i.leftAt !== null && i.state !== db.item.get(i.id)?.initial && time - i.leftAt > (db.staleAfter ?? STALE_AFTER),
+      i.hotAt !== null && time - i.hotAt > (db.staleAfter ?? STALE_AFTER),
   ).length;
   const tip = Math.round(pay * TIP_SHARE * patienceLeft);
   const penalty = missing.length + wrong.length + stale;

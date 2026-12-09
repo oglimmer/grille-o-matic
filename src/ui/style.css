@@ -61,6 +61,18 @@ body {
   max-height: calc(100vh - 80px);
   overflow: auto;
 }
+/* Training: one dish with all its prep steps; wider, except on small screens. */
+@media (min-height: 501px) and (min-width: 601px) {
+  #orders.training {
+    width: 300px;
+  }
+}
+#orders.training li {
+  margin-bottom: 4px;
+}
+#orders.training li.done {
+  color: #86efac;
+}
 #orders h3 {
   margin: 0 0 6px;
 }
@@ -291,6 +303,9 @@ body {
 }
 #summary .new {
   color: #fbbf24;
+}
+#summary .bad {
+  color: #f87171;
 }
 #summary button,
 #summary a {

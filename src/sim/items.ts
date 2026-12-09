@@ -21,7 +21,7 @@ export function makeDb(content: Content): Db {
 }
 
 export function newItem(s: State, def: Item): ItemInst {
-  return { uid: s.nextUid++, id: def.id, state: def.initial, timer: 0, leftAt: null };
+  return { uid: s.nextUid++, id: def.id, state: def.initial, timer: 0, hotAt: null };
 }
 
 export const nameOf = (db: Db, id: string) => db.item.get(id)?.name ?? id.replace(/_/g, ' ');

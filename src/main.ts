@@ -13,15 +13,31 @@ import { World } from './sim/world';
 import { createPanels } from './ui/panels';
 import { createRadial } from './ui/radial';
 import { createRecipeBook } from './ui/recipeBook';
-import { showMenu } from './ui/menu';
+import { showMenu, showTrainingMenu } from './ui/menu';
 import { loadSettings, QUALITY, settingsForm, type Settings } from './ui/settings';
 import { createTutorial } from './ui/tutorial';
 
-const params = new URLSearchParams(location.search);
-// ?day=N picks a day (0 = tutorial). Without it: the main menu, over day 1 in the background.
-const asked = params.get('day');
-const day = asked !== null ? Math.max(0, Math.floor(Number(asked)) || 0) : 1;
-const world = new World(loadContent(), day, Date.now() % 2 ** 31);
+const content = loadContent();
+
+// Where the address points. ?day=N plays a day (0 = tutorial); no ?day: the main menu over day 1.
+// ?training[=N] is the training picker; ?day=N&train=<recipe> runs training with that dish.
+type Route =
+  | { kind: 'menu' }
+  | { kind: 'pick'; day: number | null }
+  | { kind: 'play'; day: number; training?: string };
+function parseRoute(search: string): Route {
+  const params = new URLSearchParams(search);
+  const picking = params.get('training');
+  if (picking !== null) return { kind: 'pick', day: picking ? Number(picking) : null };
+  const asked = params.get('day');
+  const want = params.get('train');
+  const training = content.recipes.find((r) => r.id === want && r.kind === 'dish')?.id;
+  if (asked === null && !training) return { kind: 'menu' };
+  const day = Math.max(training ? 1 : 0, Math.floor(Number(asked ?? 1)) || 0);
+  return { kind: 'play', day, training };
+}
+
+const world = new World(content, 1, Date.now() % 2 ** 31);
 
 const view = createScene(document.body);
 const loading = document.getElementById('loading');
@@ -86,16 +102,9 @@ window.addEventListener('keydown', (e) => {
   cam.toggleOverview();
 });
 
-const tutorial = day === 0 ? createTutorial(stations.highlight) : null;
+let tutorial: ReturnType<typeof createTutorial> | null = null;
 let started = false;
 let hideLabels: ReturnType<typeof setTimeout> | undefined;
-if (asked === null) showMenu(settings, applySettings);
-else
-  panels.intro(() => {
-    started = true;
-    // The names show for the first 5 s of each day, then hide; L brings them back.
-    hideLabels = setTimeout(() => document.body.classList.add('no-station-labels'), 5000);
-  });
 // R: the recipe book. Made before the pause key, so Esc closes the book first.
 const book = createRecipeBook(world);
 // Esc / P: pause. The overlay is a plain card; any of the two keys or a click on it resumes.
@@ -117,6 +126,46 @@ pauseCard.addEventListener('click', (e) => e.target === pauseCard && togglePause
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
 });
+
+/**
+ * Show a route without reloading the page (the models stay loaded): clear the overlays,
+ * reset the world in place, then show the menu, the picker or the intro card.
+ */
+function show(r: Route) {
+  for (const el of document.querySelectorAll('#summary')) el.remove();
+  paused = false;
+  book.close();
+  radial.close();
+  tutorial?.dispose();
+  tutorial = null;
+  started = false;
+  clearTimeout(hideLabels);
+  document.body.classList.remove('no-station-labels');
+  const play = r.kind === 'play';
+  world.reset(play ? r.day : 1, Date.now() % 2 ** 31, play ? r.training : undefined);
+  if (r.kind === 'menu') showMenu(settings, applySettings);
+  else if (r.kind === 'pick') showTrainingMenu(content, r.day);
+  else {
+    if (r.day === 0) tutorial = createTutorial(stations.highlight);
+    panels.intro(() => {
+      started = true;
+      // The names show for the first 5 s of each day, then hide; L brings them back.
+      hideLabels = setTimeout(() => document.body.classList.add('no-station-labels'), 5000);
+    });
+  }
+}
+// In-game links (menus, result cards) change the address and the screen, but never reload.
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest('a[href]');
+  const href = a?.getAttribute('href');
+  if (!href || !(href.startsWith('?') || href === './')) return;
+  e.preventDefault();
+  const search = href === './' ? '' : href;
+  history.pushState(null, '', search || location.pathname);
+  show(parseRoute(search));
+});
+addEventListener('popstate', () => show(parseRoute(location.search)));
+show(parseRoute(location.search));
 
 loading?.classList.add('done');
 setTimeout(() => loading?.remove(), 700);

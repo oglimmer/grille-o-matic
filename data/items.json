@@ -151,14 +151,6 @@
     "states": {
       "raw": {
         "process": {
-          "wash": {
-            "to": "washed",
-            "time": 2
-          }
-        }
-      },
-      "washed": {
-        "process": {
           "cutting": {
             "to": "cut",
             "time": 3
@@ -190,7 +182,6 @@
     },
     "visual": {
       "raw": "chicken_raw",
-      "washed": "chicken_raw",
       "cut": "chicken_cut",
       "baked": "chicken_cooked",
       "burnt": "chicken_burnt",
@@ -295,14 +286,6 @@
     "states": {
       "raw": {
         "process": {
-          "wash": {
-            "to": "washed",
-            "time": 2
-          }
-        }
-      },
-      "washed": {
-        "process": {
           "oven": {
             "to": "baked",
             "time": 6
@@ -326,7 +309,6 @@
     },
     "visual": {
       "raw": "drumstick_raw",
-      "washed": "drumstick_raw",
       "baked": "drumstick_cooked",
       "burnt": "drumstick_burnt",
       "seasoned": "drumstick_cooked"
@@ -460,14 +442,6 @@
     "states": {
       "raw": {
         "process": {
-          "cutting": {
-            "to": "cut",
-            "time": 3
-          }
-        }
-      },
-      "cut": {
-        "process": {
           "pan": {
             "to": "fried",
             "time": 6
@@ -491,7 +465,6 @@
     },
     "visual": {
       "raw": "patty_raw",
-      "cut": "patty_cut",
       "fried": "patty_cooked",
       "burnt": "patty_burnt",
       "seasoned": "patty_cooked"
@@ -504,14 +477,6 @@
     "initial": "raw",
     "states": {
       "raw": {
-        "process": {
-          "cutting": {
-            "to": "cut",
-            "time": 3
-          }
-        }
-      },
-      "cut": {
         "process": {
           "pot": {
             "to": "boiled",
@@ -531,7 +496,6 @@
     },
     "visual": {
       "raw": "sausage_raw",
-      "cut": "sausage_cut",
       "boiled": "sausage_cooked",
       "burnt": "sausage_burnt"
     }
@@ -568,6 +532,10 @@
           "pot": {
             "to": "boiled",
             "time": 7
+          },
+          "pan": {
+            "to": "fried",
+            "time": 7
           }
         }
       },
@@ -576,28 +544,10 @@
           "pot": {
             "to": "burnt",
             "time": 18
-          }
-        }
-      },
-      "burnt": {}
-    },
-    "visual": {
-      "raw": "egg_raw",
-      "boiled": "egg_cooked",
-      "burnt": "egg_burnt"
-    }
-  },
-  {
-    "id": "omelett",
-    "name": "Omelett",
-    "source": "fridge",
-    "initial": "raw",
-    "states": {
-      "raw": {
-        "process": {
-          "pan": {
-            "to": "fried",
-            "time": 7
+          },
+          "cutting": {
+            "to": "cut",
+            "time": 3
           }
         }
       },
@@ -609,12 +559,15 @@
           }
         }
       },
+      "cut": {},
       "burnt": {}
     },
     "visual": {
-      "raw": "omelett_raw",
+      "raw": "egg_raw",
+      "boiled": "egg_cooked",
+      "burnt": "egg_burnt",
       "fried": "omelett_cooked",
-      "burnt": "omelett_burnt"
+      "cut": "egg_cut"
     }
   },
   {
@@ -758,7 +711,7 @@
   {
     "id": "pommes",
     "name": "Pommes frites",
-    "source": "pantry",
+    "source": "fridge",
     "initial": "raw",
     "states": {
       "raw": {
@@ -793,14 +746,6 @@
     "states": {
       "raw": {
         "process": {
-          "wash": {
-            "to": "washed",
-            "time": 2
-          }
-        }
-      },
-      "washed": {
-        "process": {
           "pot": {
             "to": "boiled",
             "time": 6
@@ -819,7 +764,6 @@
     },
     "visual": {
       "raw": "pasta_raw",
-      "washed": "pasta_raw",
       "boiled": "pasta_cooked",
       "burnt": "pasta_burnt"
     }
@@ -827,7 +771,7 @@
   {
     "id": "pizza",
     "name": "Pizza",
-    "source": "pantry",
+    "source": "fridge",
     "initial": "raw",
     "states": {
       "raw": {
@@ -1142,28 +1086,10 @@
     "source": "pantry",
     "initial": "raw",
     "states": {
-      "raw": {
-        "process": {
-          "wash": {
-            "to": "washed",
-            "time": 2
-          }
-        }
-      },
-      "washed": {
-        "process": {
-          "cutting": {
-            "to": "cut",
-            "time": 3
-          }
-        }
-      },
-      "cut": {}
+      "raw": {}
     },
     "visual": {
-      "raw": "pearl_onion_raw",
-      "washed": "pearl_onion_raw",
-      "cut": "pearl_onion_cut"
+      "raw": "pearl_onion_raw"
     }
   },
   {
@@ -1309,14 +1235,6 @@
     "states": {
       "raw": {
         "process": {
-          "wash": {
-            "to": "washed",
-            "time": 2
-          }
-        }
-      },
-      "washed": {
-        "process": {
           "cutting": {
             "to": "cut",
             "time": 3
@@ -1327,7 +1245,6 @@
     },
     "visual": {
       "raw": "gherkin_raw",
-      "washed": "gherkin_raw",
       "cut": "gherkin_cut"
     }
   },

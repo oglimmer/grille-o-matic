@@ -2,12 +2,14 @@ import type { Db } from './items';
 import { itemLabel, newItem, sauceAt } from './items';
 import { SAUCE_SETS } from './content';
 import { afterServe } from './guests';
-import { scoreTray } from './orders';
+import { missingParts, scoreTray } from './orders';
 import { clampToFloor, pathLength } from './pathing';
 import type { Command, Emit, ItemInst, State } from './state';
 
 export const ROBOT_SPEED = 2.5; // m/s
 export const ACT_TIME = 0.6; // s per action
+/** Station types that heat food: what comes out of them is hot and can go cold. */
+export const HEATING = new Set(['pan', 'pot', 'oven', 'fryer']);
 
 const noop: Emit = () => {};
 
@@ -68,7 +70,7 @@ export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string 
       const it = slots[i];
       if (!it) return 'nothing to take';
       slots.splice(i, 1);
-      it.leftAt = s.time;
+      if (HEATING.has(st.type)) it.hotAt = s.time;
       r.tray.stack.push(it);
       return null;
     }
@@ -103,6 +105,20 @@ export function applyAction(s: State, db: Db, cmd: Command, emit: Emit): string 
     }
     case 'serve': {
       if (!r.tray) return 'needs a tray';
+      if (s.training) {
+        if (s.training.result) return 'already served';
+        const order = { dishes: [{ recipe: s.training.recipe, extras: [] }], drink: null };
+        const result = scoreTray(db, order, r.tray, s.time, 0);
+        s.score += result.total;
+        s.stats.served++;
+        s.training.result = result;
+        s.training.time = s.time;
+        s.training.missing = missingParts(db, s.training.recipe, r.tray);
+        s.ended = true;
+        r.tray = null;
+        emit({ type: 'trainingDone', result, time: s.time });
+        return null;
+      }
       const g = s.guests.find((x) => x.id === cmd.guest && x.phase === 'waiting');
       if (!g) return 'that guest is not waiting';
       const result = scoreTray(db, g.order, r.tray, s.time, g.patience / g.patienceMax);

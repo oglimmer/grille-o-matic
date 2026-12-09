@@ -28,9 +28,6 @@ const sausageOk = (i: ItemInst) => i.id === 'frankfurter' && i.state !== 'burnt'
 const pots = (s: State) => [...(s.stations.pot_1 ?? []), ...(s.stations.pot_2 ?? [])];
 const inPot = (s: State) => pots(s).some(sausageOk);
 const served = (s: State) => s.stats.served > 0;
-/** The sausage is past this point: cut, boiling or boiled. */
-const sausageCut = (s: State) =>
-  [...robotItems(s), ...pots(s)].some((i) => sausageOk(i) && i.state !== 'raw') || served(s);
 
 export const STEPS: Step[] = [
   {
@@ -41,18 +38,7 @@ export const STEPS: Step[] = [
   {
     text: 'Click the <b>Fridge</b> and take a Frankfurter.',
     station: 'fridge',
-    done: (s) =>
-      robotItems(s).some(sausageOk) || at(s, 'cutting_table', 'frankfurter') || sausageCut(s),
-  },
-  {
-    text: 'Click the <b>Cutting table</b> and put the Frankfurter on it. The robot cuts it.',
-    station: 'cutting_table',
-    done: (s) => at(s, 'cutting_table', 'frankfurter', 'cut') || sausageCut(s),
-  },
-  {
-    text: 'Click the <b>Cutting table</b> and take the Frankfurter onto the tray.',
-    station: 'cutting_table',
-    done: sausageCut,
+    done: (s) => robotItems(s).some(sausageOk) || inPot(s) || served(s),
   },
   {
     text: 'Click <b>Pot 1</b> and put the Frankfurter in. It starts to boil.',
@@ -112,6 +98,12 @@ export function createTutorial(highlight: (stationId: string | null) => void) {
   let shown = '';
   let finished = false;
   return {
+    /** Leaving the tutorial early (menu, another day): remove the box and the glow. */
+    dispose() {
+      finished = true;
+      box.remove();
+      highlight(null);
+    },
     sync(s: State) {
       if (finished) return;
       const step = currentStep(s);
