@@ -84,6 +84,7 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
 
     const model = models.get(MODEL[st.type]);
     let part: THREE.Object3D | undefined;
+    let doors: THREE.Object3D[] = []; // fridge: open while the robot is at it (fridge.yaml parts)
     let glow: THREE.MeshStandardMaterial[];
     let tints: THREE.Color[] = []; // sauce bottles: recoloured in sync() when the sauce set changes
     if (model) {
@@ -98,6 +99,11 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
       glow = meshes.map((m) => m.material as THREE.MeshStandardMaterial);
       const name = PART[st.type];
       part = name ? root.getObjectByName(name) : undefined;
+      if (st.type === 'fridge') {
+        doors = ['part_door_top', 'part_door_bottom'].flatMap((n) => root.getObjectByName(n) ?? []);
+        if (doors.length) g.add(fridgeInside(db, st.id));
+        doors.forEach(lineDoor);
+      }
     } else {
       const body = new THREE.Mesh(
         new THREE.BoxGeometry(
@@ -147,7 +153,11 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
 
     // Rest pose of the moving part, and its current motion value (0..1, damped).
     const rest = part && { pos: part.position.clone(), rot: part.rotation.clone() };
-    return { st, ring, items, sig: '', part, rest, k: 0, label: label.element, glow, tints };
+    const doorRest = doors.map((d) => d.rotation.y);
+    return {
+      ...{ st, ring, items, sig: '', part, rest, k: 0, label: label.element, glow, tints },
+      ...{ doors, doorRest, doorK: 0 },
+    };
   });
 
   let time = 0;
@@ -204,6 +214,16 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
           el.classList.toggle('burning', p.burning);
         }
 
+        if (v.doors.length) {
+          // open while the robot works here, from just before it arrives (a take is only ACT_TIME long)
+          const here = r?.cmd.station === v.st.id && (r.phase === 'act' || r.duration - r.t < 0.3);
+          v.doorK = THREE.MathUtils.damp(v.doorK, here ? 1 : 0, 10, dt);
+          // hinges on the right; the top door opens a bit further than the bottom one
+          v.doors.forEach(
+            (d, i) => (d.rotation.y = (v.doorRest[i] ?? 0) + v.doorK * (i ? 1.75 : 1.95)),
+          );
+        }
+
         // Station tweens (PLAN M4).
         if (v.part && v.rest) {
           const working = r?.phase === 'act' && r.cmd.station === v.st.id;
@@ -241,4 +261,58 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
       }
     },
   };
+}
+
+/** Lit inside of the fridge behind its cut-out doors (measured on fridge.glb: body front at z 0.19). */
+function fridgeInside(db: Db, stationId: string) {
+  const g = new THREE.Group();
+  const wall = new THREE.MeshStandardMaterial({
+    color: 0xc9d6e3,
+    emissive: 0xbfdcff,
+    emissiveIntensity: 0.1,
+    side: THREE.BackSide,
+  });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.52, 0.56), wall);
+  box.position.set(0, 0.84, -0.09);
+  g.add(box);
+  const shelf = new THREE.MeshStandardMaterial({
+    color: 0x8fa3b8,
+    emissive: 0x000000,
+    emissiveIntensity: 0.2,
+  });
+  for (const y of [0.42, 0.78, 1.07, 1.36]) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.84, y === 1.07 ? 0.05 : 0.025, 0.54), shelf);
+    s.position.set(0, y, -0.09);
+    g.add(s);
+  }
+  // Stocked with what this fridge hands out: 4 per level, from the floor up.
+  const levels = [0.09, 0.445, 0.805, 1.12, 1.385];
+  db.content.items
+    .filter((it) => it.source === stationId)
+    .slice(0, levels.length * 4)
+    .forEach((it, i) => {
+      const m = makeItemMesh(it.visual[it.initial] ?? it.id);
+      m.position.set(-0.3 + (i % 4) * 0.2, levels[Math.floor(i / 4)] ?? 0, -0.12);
+      m.rotation.y = (i % 3) * 0.4 - 0.4;
+      g.add(m);
+    });
+  return g;
+}
+
+/** The cut-out door is an open shell: close its back with a liner, or it is see-through when open. */
+function lineDoor(door: THREE.Object3D) {
+  const box = new THREE.Box3();
+  door.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.computeBoundingBox();
+    const bb = o.geometry.boundingBox!.clone();
+    box.union(o === door ? bb : bb.applyMatrix4(o.matrix)); // in the door's own frame
+  });
+  const size = box.getSize(new THREE.Vector3());
+  const liner = new THREE.Mesh(
+    new THREE.BoxGeometry(size.x - 0.03, size.y - 0.03, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0xc9d6e3 }),
+  );
+  liner.position.set((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, box.min.z + 0.012);
+  door.add(liner);
 }

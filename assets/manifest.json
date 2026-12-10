@@ -9,7 +9,7 @@
   },
   "fridge": {
     "file": "models/fridge.glb",
-    "tris": 9998
+    "tris": 9997
   },
   "fryer": {
     "file": "models/fryer.glb",

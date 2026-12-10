@@ -1,0 +1,11 @@
+{
+  "id": "icon/fischfilet",
+  "prompt": "Generate one square 1:1 image. Game item icon of one raw fish filet, in exactly the same stylized toy-like 3D style as the food items in the reference prop sheet: soft rounded shapes, glossy clean materials, rich warm saturated colors, gentle highlights and soft shading, slight 3/4 view from above. A raw white-pink fish filet, slightly curved, with fine flake lines. One object only, centered, filling about 80% of the frame. Plain flat pure white background, no ground shadow, no text, no labels, no border.",
+  "refs": [
+    "assets/concept/style/props_sheet.png"
+  ],
+  "model": "dola-seedream-5-5-261028",
+  "seed": null,
+  "size": "2K",
+  "createdAt": "2026-12-10T16:02:57.655Z"
+}

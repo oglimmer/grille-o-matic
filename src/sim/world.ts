@@ -237,7 +237,7 @@ export class World {
       if (action === 'take') {
         if (st.type === 'tray_dispenser') add({ ...station, action, label: 'Take tray' });
         else if (st.type === 'fridge' || st.type === 'pantry')
-          for (const it of this.db.content.items.filter((i) => i.source === st.id))
+          for (const it of this.db.content.items.filter((i) => i.source === st.id).sort((a, b) => a.name.localeCompare(b.name)))
             add({ ...station, action, item: it.id, label: `Take ${it.name}` });
         else if (st.type === 'sauce')
           add({

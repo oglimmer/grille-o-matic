@@ -4,3 +4,4 @@ prompt: >-
   Generate one square 1:1 image. Stylized toy-like 3D render of a tall two-door stainless steel kitchen fridge with rounded edges and simple handles, same toy-like style as the reference image. One object only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
 height: 2.0
 slots: 0
+parts: [{"name": "door_top", "min": [-0.48, 1.075, 0.19], "max": [0.48, 1.625, 0.5], "pivot": [0.46, 1.35, 0.3]}, {"name": "door_bottom", "min": [-0.48, 0.06, 0.19], "max": [0.48, 1.065, 0.5], "pivot": [0.46, 0.56, 0.3]}]

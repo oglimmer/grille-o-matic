@@ -2,6 +2,17 @@ import type { World } from '../sim/world';
 
 const GRID_FROM = 8;
 
+/** Item id → icon url (assets/icons/<item id>.webp). Items without an icon show text only. */
+const icons = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('/assets/icons/*.webp', {
+      eager: true,
+      query: '?url',
+      import: 'default',
+    }),
+  ).map(([path, url]) => [path.slice('/assets/icons/'.length, -'.webp'.length), url]),
+);
+
 /** Round action menu at the click point. Lists only the commands that are possible. */
 export function createRadial(world: World, onError: (msg: string) => void) {
   const el = document.createElement('div');
@@ -20,10 +31,11 @@ export function createRadial(world: World, onError: (msg: string) => void) {
     e.stopImmediatePropagation(); // Esc closes the menu only; it does not also pause (main.ts)
   });
 
-  const button = (text: string, x: number, y: number, cls: string) => {
+  const button = (text: string, x: number, y: number, cls: string, icon?: string) => {
     const b = document.createElement('button');
     b.className = cls;
     b.textContent = text;
+    if (icon) b.prepend(Object.assign(document.createElement('img'), { src: icon, alt: '' }));
     b.style.left = `${x}px`;
     b.style.top = `${y}px`;
     el.append(b);
@@ -63,6 +75,7 @@ export function createRadial(world: World, onError: (msg: string) => void) {
             : cx + R * Math.cos(a),
         opts.length === 1 ? y : grid ? cy + 50 * Math.floor(i / cols) : cy + R * Math.sin(a),
         'radial-opt',
+        cmd.item && icons[cmd.item],
       ).onclick = () => {
         const err = world.enqueue(cmd);
         if (err) onError(err);

@@ -1,0 +1,8 @@
+id: icon/broetchen
+refs: [assets/concept/style/props_sheet.png]
+size: 2K
+prompt: >-
+  Generate one square 1:1 image. Game item icon of one German bread roll (Broetchen), in exactly the same stylized toy-like 3D style as the food items in the reference prop sheet:
+  soft rounded shapes, glossy clean materials, rich warm saturated colors, gentle highlights and soft shading, slight 3/4 view from above.
+  A whole crusty golden-brown bread roll with one cut along the top, not sliced open. One object only, centered, filling about 80% of the frame.
+  Plain flat pure white background, no ground shadow, no text, no labels, no border.

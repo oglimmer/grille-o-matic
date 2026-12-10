@@ -1,0 +1,11 @@
+{
+  "id": "icon/tomate",
+  "prompt": "Generate one square 1:1 image. Game item icon of one red tomato, in exactly the same stylized toy-like 3D style as the food items in the reference prop sheet: soft rounded shapes, glossy clean materials, rich warm saturated colors, gentle highlights and soft shading, slight 3/4 view from above. A whole red tomato with a green stem, like the tomato in the reference sheet. One object only, centered, filling about 80% of the frame. Plain flat pure white background, no ground shadow, no text, no labels, no border.",
+  "refs": [
+    "assets/concept/style/props_sheet.png"
+  ],
+  "model": "dola-seedream-5-5-261028",
+  "seed": null,
+  "size": "2K",
+  "createdAt": "2026-12-10T16:05:59.785Z"
+}
