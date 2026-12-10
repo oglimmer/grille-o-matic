@@ -132,7 +132,7 @@ export function createSurroundings(scene: THREE.Scene) {
     -4.6,
   );
   const sign = mesh(
-    new THREE.BoxGeometry(3.6, 1, 0.2),
+    new THREE.BoxGeometry(5.3, 1, 0.2),
     [kerb, kerb, kerb, kerb, signMat(), signMat()],
     9.6,
     5.3,
@@ -150,13 +150,13 @@ export function createSurroundings(scene: THREE.Scene) {
     mesh(lampGeo, lampMat, x, 3.65, -5.35);
   }
 
-  // Traffic: two lanes, cars wrap round past the fog.
-  const traffic = Array.from({ length: 8 }, (_, i) => {
+  // Traffic: two lanes, 3 cars each, evenly spaced on the 100 m loop at one speed so they never meet.
+  const traffic = Array.from({ length: 6 }, (_, i) => {
     const o = car(pick(CARS));
     const dir = i % 2 ? -1 : 1;
-    o.position.set(-45 + i * 11.5, 0, dir > 0 ? -7 : -9);
+    o.position.set(-50 + (i >> 1) * (100 / 3) + (dir > 0 ? 0 : 16), 0, dir > 0 ? -7 : -9);
     o.rotation.y = dir > 0 ? 0 : Math.PI;
-    return { o, v: dir * (5 + rnd() * 5) };
+    return { o, v: dir * 7 };
   });
 
   // People on both pavements and the strip behind the kitchen.
@@ -208,7 +208,7 @@ export function createSurroundings(scene: THREE.Scene) {
       t += dt;
       for (const c of traffic) {
         c.o.position.x += c.v * dt;
-        if (Math.abs(c.o.position.x) > 50) c.o.position.x = -Math.sign(c.v) * 50;
+        if (Math.abs(c.o.position.x) > 50) c.o.position.x -= Math.sign(c.v) * 100; // keep overshoot so spacing stays exact
       }
       for (const p of people) {
         p.o.position.x += p.v * dt;
@@ -270,14 +270,14 @@ function parkingTex() {
 }
 
 function signMat() {
-  const [c, g] = canvas(256, 72);
+  const [c, g] = canvas(384, 72); // same aspect as the 5.3 x 1 box
   g.fillStyle = '#d9534f';
-  g.fillRect(0, 0, 256, 72);
+  g.fillRect(0, 0, 384, 72);
   g.fillStyle = '#ffd166';
   g.font = 'bold 34px sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText('GRILLE-O-MATIC', 128, 38);
+  g.fillText('GRILLE-O-MATIC', 192, 38, 360);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshStandardMaterial({
