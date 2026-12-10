@@ -1,0 +1,11 @@
+{
+  "id": "decor/chalkboard",
+  "prompt": "Generate one square 1:1 image. A square wooden-framed kitchen chalkboard with simple white chalk doodles of a burger, a hot dog, fries, a pizza slice and a soda cup, chalk only, no writing, in the same soft toy-like stylized 3D style and warm saturated colors as the reference prop sheet. Straight-on front view, flat, no perspective, filling the whole frame. Plain flat pure white background around the object, no ground shadow, no text, no letters, no numbers, no border.",
+  "refs": [
+    "assets/concept/style/props_sheet.png"
+  ],
+  "model": "dola-seedream-5-5-261028",
+  "seed": null,
+  "size": "2K",
+  "createdAt": "2026-12-10T18:57:51.083Z"
+}

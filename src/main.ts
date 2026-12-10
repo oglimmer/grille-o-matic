@@ -6,6 +6,8 @@ import { createGuestViews } from './render/guestView';
 import { setupPicking } from './render/picking';
 import { createRobotView } from './render/robotView';
 import { createScene, dressDining } from './render/scene';
+import { createSurroundings } from './render/surroundings';
+import { dressKitchen } from './render/decor';
 import { loadModels } from './render/models';
 import { createStationViews } from './render/stationViews';
 import { loadContent } from './sim/content';
@@ -47,6 +49,8 @@ const models = await loadModels((done, total) => {
 });
 const stations = createStationViews(view.scene, world.db, models);
 dressDining(view.scene, models);
+const town = createSurroundings(view.scene);
+const decor = dressKitchen(view.scene, models);
 const robot = createRobotView(view.scene, world.db, models);
 const guests = createGuestViews(view.scene, models);
 const fx = createFx(view.scene, world.db);
@@ -184,6 +188,8 @@ view.renderer.setAnimationLoop((now) => {
   fx.sync(world.state, dt);
   audio.sync(world.state, dt);
   guests.sync(world.state, dt);
+  town.sync(dt);
+  decor.sync(world.state.time / world.day.difficulty.shiftSeconds);
   cam.update(world, dt, robot.root.position);
   panels.sync();
   if (started) tutorial?.sync(world.state);

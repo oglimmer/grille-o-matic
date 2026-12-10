@@ -1,0 +1,4 @@
+id: decor/wall_clock
+refs: [assets/concept/style/props_sheet.png]
+prompt: >-
+  Generate one square 1:1 image. A round red retro kitchen wall clock with a white face and simple black hour marks and hands, seen exactly from the front, the circle touching the edges of the frame, in the same soft toy-like stylized 3D style and warm saturated colors as the reference prop sheet. Straight-on front view, flat, no perspective, filling the whole frame. Plain flat pure white background around the object, no ground shadow, no text, no letters, no numbers, no border.
