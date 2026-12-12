@@ -61,10 +61,11 @@ export function createRecipeBook(world: World) {
       const parts = [...seen].map(([k, v]) => part(k.split(':')[0]!, v.state, v.n)).join('');
       return `<section><h3>${esc(r!.name)}</h3><ul>${parts}</ul></section>`;
     });
-    el.innerHTML = `<div class="card"><h2>Recipe book</h2>
+    el.innerHTML = `<div class="card"><button class="close" aria-label="Close recipe book">✕</button><h2>Recipe book</h2>
       <p class="hint">Today's dishes. Drinks: take a glass at the tray dispenser, fill it at the soda.
       The game waits while the book is open. Press <b>R</b> or <b>Esc</b> to close.</p>
       <div class="dishes">${cards.join('')}</div></div>`;
+    el.querySelector('.close')!.addEventListener('click', close);
   };
 
   function open() {

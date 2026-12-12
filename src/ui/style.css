@@ -587,6 +587,22 @@ body {
 #book h2 {
   margin: 0 0 4px;
 }
+/* Sticky in the scrolling card: the X stays in the top right corner while you scroll. */
+#book .close {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  margin: -8px -14px 0 8px;
+  border: none;
+  border-radius: 50%;
+  background: #fde68a;
+  color: #1f2937;
+  font-size: 20px;
+  cursor: pointer;
+}
 #book .hint {
   margin: 0 0 14px;
   color: #6b7280;
