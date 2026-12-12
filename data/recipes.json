@@ -283,7 +283,7 @@
   },
   {
     "id": "soda_drpepper",
-    "name": "Dr Pepper",
+    "name": "Dr. Pepper",
     "kind": "drink",
     "price": 2,
     "tray": [{ "item": "glass", "state": "drpepper" }]

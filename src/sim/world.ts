@@ -242,7 +242,9 @@ export class World {
       if (action === 'take') {
         if (st.type === 'tray_dispenser') add({ ...station, action, label: 'Take tray' });
         else if (st.type === 'fridge' || st.type === 'pantry')
-          for (const it of this.db.content.items.filter((i) => i.source === st.id).sort((a, b) => a.name.localeCompare(b.name)))
+          for (const it of this.db.content.items
+            .filter((i) => i.source === st.id)
+            .sort((a, b) => a.name.localeCompare(b.name)))
             add({ ...station, action, item: it.id, label: `Take ${it.name}` });
         else if (st.type === 'sauce')
           add({
@@ -258,7 +260,11 @@ export class World {
         for (const it of [...r.fridge, ...(r.tray?.stack ?? [])])
           add({ ...station, action, uid: it.uid, label: `${verb} ${itemLabel(this.db, it)}` });
       } else if (action === 'fill') {
-        add({ ...station, action, label: `Fill glass: ${st.variant}` });
+        add({
+          ...station,
+          action,
+          label: `Fill glass: ${this.db.content.recipes.find((r) => r.id === st.id)?.name ?? st.variant}`,
+        });
       } else if (action === 'serve') {
         if (pred.training) {
           const name = this.db.recipe.get(pred.training.recipe)?.name ?? pred.training.recipe;

@@ -159,7 +159,11 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
     scene.add(hit);
     hitVolumes.push(hit);
 
-    const label = makeLabel('station-label', stationTitle(st.id));
+    const label = makeLabel(
+      'station-label',
+      // soda stations share their drink's id: show its name ("Dr. Pepper", not "Soda drpepper")
+      db.content.recipes.find((r) => r.id === st.id)?.name ?? stationTitle(st.id),
+    );
     label.position.set(0, look.h / 2, 0.2); // the middle of the station, inside its click box
     g.add(label);
 
