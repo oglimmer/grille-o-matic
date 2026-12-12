@@ -91,7 +91,7 @@ export function createScene(container: HTMLElement) {
   wall(0.2, 8, -6.1, 0); // left
   wall(0.2, 8, 6.1, 0); // right
   // Low front counter between kitchen and dining area; kept low so it never hides the front stations.
-  box(12.4, 0.4, 0.3, RED, 0, 0.2, 3.95);
+  box(12.36, 0.4, 0.3, RED, 0, 0.2, 3.95); // ends 2 cm inside the side walls: same-plane faces flicker
   box(12.5, 0.05, 0.4, { color: 0xe0a060, roughness: 0.5 }, 0, 0.42, 3.95);
 
   const resize = () => {
