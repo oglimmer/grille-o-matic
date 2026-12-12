@@ -78,6 +78,24 @@ export function dressKitchen(scene: THREE.Scene, models: Models) {
   put('potato_sacks', null, -5.3, 0, -3.5); // back left corner
   put('mop_bucket', null, -5.4, 0, 3.4); // front left corner
 
+  // Table under the three soda fountains (x 1.4..2.9, z 3.4; top at STAND.soda.y = 0.4).
+  const wood = new THREE.MeshStandardMaterial({ color: 0xe0a060, roughness: 0.5 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.6, roughness: 0.4 });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.05, 0.6), wood);
+  top.position.set(2.15, 0.375, 3.4);
+  scene.add(top);
+  for (const x of [-1.08, 1.08])
+    for (const z of [-0.26, 0.26]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), steel);
+      leg.position.set(2.15 + x, 0.175, 3.4 + z);
+      scene.add(leg);
+    }
+
+  // Steel stand under the three sauce dispensers (x 5.4, z 0.6..1.8; top at STAND.sauce.y = 0.3).
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 1.6), steel);
+  stand.position.set(5.4, 0.15, 1.2);
+  scene.add(stand);
+
   // Rubber mats in front of the fryers and the stove, drains between.
   const flat = (w: number, d: number, mat: THREE.Material, x: number, z: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);

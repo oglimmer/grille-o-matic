@@ -64,6 +64,11 @@ const ITEM_XZ: Partial<Record<Station['type'], [number, number]>> = {
   pot: [0, 0], // middle of the pot
   wash: [0.12, 0.08], // middle of the basin (x -0.05..0.25, z -0.05..0.15), clear of the faucet
 };
+/** Stations that stand on a table (see dressKitchen): the model goes up `y` metres and shrinks to `scale`. */
+const STAND: Partial<Record<Station['type'], { y: number; scale: number }>> = {
+  sauce: { y: 0.3, scale: 0.8 }, // pump 0.3 + 0.66..0.83 * 0.8 = 0.83..0.96, around the 0.9 interact height
+  soda: { y: 0.4, scale: 0.75 }, // nozzle 0.4 + 0.55 * 0.75 = 0.81, near the 0.9 interact height
+};
 const VARIANT_COLORS: Record<string, number> = {
   ketchup: 0xd01010,
   mustard: 0xe0c010,
@@ -104,6 +109,11 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
         st.type === 'sauce' ? 0xffffff : st.variant ? VARIANT_COLORS[st.variant] : undefined;
       if (tint !== undefined)
         tints = meshes.map((m) => tintSaturated(m.material as THREE.MeshStandardMaterial, tint));
+      const stand = STAND[st.type];
+      if (stand) {
+        root.position.y += stand.y;
+        root.scale.multiplyScalar(stand.scale);
+      }
       g.add(root);
       occluders.push(...meshes);
       pickMeshes.push(...meshes);

@@ -22,8 +22,8 @@ const SPOT: Partial<Record<Station['type'], [number, number, number]>> = {
   pan: [0, 0.82, 0],
   fryer: [0, 0.68, 0],
   oven: [0, 1.0, 0.3],
-  soda: [0, 0.55, 0.3],
-  sauce: [0, 0.78, 0.25],
+  soda: [0, 0.81, 0.225], // on its table: 0.4 + 0.75 * [0, 0.55, 0.3] (STAND in stationViews)
+  sauce: [0, 0.92, 0.2], // on its stand: 0.3 + 0.8 * [0, 0.78, 0.25] (STAND in stationViews)
 };
 
 function softDot(): THREE.Texture {
@@ -175,7 +175,7 @@ export function createFx(scene: THREE.Scene, db: Db) {
           stream.visible = pressing && k > 0.2 && k < 0.85;
           if (stream.visible) {
             const top = SPOT.soda!;
-            const len = 0.3; // nozzle to the glass on the tray
+            const len = 0.22; // nozzle to the drip tray, scaled with the model
             p.set(top[0], top[1] - len / 2, top[2]).applyAxisAngle(Y, st.rotationY);
             stream.position.set(st.position[0] + p.x, p.y, st.position[2] + p.z);
             stream.scale.y = len;
