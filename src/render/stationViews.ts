@@ -53,11 +53,15 @@ const ITEM_Y: Partial<Record<Station['type'], number>> = {
   oven: 0.48, // inside, on the floor behind the door (door spans y 0.42..1.07, see oven.yaml)
   fryer: 0.62, // in the basket: it spans y 0.66..0.8 (fryer.yaml) and sinks 0.09 while it cooks
   cutting: 0.82, // on the board (top 0.81); other parts of the model go up to 0.9
+  pan: 0.75, // on the pan floor (0.73); the rim is at 0.9
+  pot: 0.84, // in the water (surface 0.84); the rim is at 0.9
   wash: 0.42, // on the basin floor (0.40); the counter is at 0.53, the faucet goes up to 0.9
 };
 /** Where items sit across the station [x, z], where not the default [0, 0.1]. */
 const ITEM_XZ: Partial<Record<Station['type'], [number, number]>> = {
   fryer: [0, -0.02], // back half of the basket, toward the wall
+  pan: [0, -0.05], // middle of the pan (z -0.35..0.2)
+  pot: [0, 0], // middle of the pot
   wash: [0.12, 0.08], // middle of the basin (x -0.05..0.25, z -0.05..0.15), clear of the faucet
 };
 const VARIANT_COLORS: Record<string, number> = {
