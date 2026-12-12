@@ -51,6 +51,7 @@ const PART: Partial<Record<Station['type'], string>> = {
 /** Where items sit, metres up, where the model's top is not the surface (measured on the models). */
 const ITEM_Y: Partial<Record<Station['type'], number>> = {
   oven: 0.48, // inside, on the floor behind the door (door spans y 0.42..1.07, see oven.yaml)
+  fryer: 0.62, // in the basket: it spans y 0.66..0.8 (fryer.yaml) and sinks 0.09 while it cooks
   cutting: 0.82, // on the board (top 0.81); other parts of the model go up to 0.9
 };
 const VARIANT_COLORS: Record<string, number> = {
@@ -148,7 +149,7 @@ export function createStationViews(scene: THREE.Scene, db: Db, models: Models) {
     g.add(ring);
 
     const items = new THREE.Group();
-    items.position.set(0, ITEM_Y[st.type] ?? look.h + 0.04, 0.1);
+    items.position.set(0, ITEM_Y[st.type] ?? look.h + 0.04, st.type === 'fryer' ? -0.02 : 0.1); // fryer: back half of the basket, toward the wall
     g.add(items);
 
     // Rest pose of the moving part, and its current motion value (0..1, damped).
