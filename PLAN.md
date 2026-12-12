@@ -224,7 +224,7 @@ Initial menu: burger, fries, hot dog, pizza (oven), soup (pot), soda (coke/sprit
   - Intro card (`panels.intro`) pauses the sim until Start / Enter / Space; it names the dishes new today.
 - [x] Difficulty curve from `difficulty.json` (more guests, bigger orders, less patience, new dishes unlocked)
   - Already in `data/difficulty.json` + `data/menu.json` since M1 (days 1–4; later days reuse day 4). Tuning waits for playtests.
-- [x] Main menu, pause, settings (volume, camera sensitivity, quality preset)
+- [x] Main menu, pause, settings (volume; game mode easy/medium/hard after the last day. Camera speed and quality preset were cut on 2026-12-12: too many choices, "high" is always used)
   - Menu when the address has no `?day` (`ui/menu.ts`); pause with Esc / P (Esc first closes an open station menu); settings in menu and pause card (`ui/settings.ts`, saved in localStorage).
 - [x] Tutorial day: guided first burger
   - Day 0 (`?day=0`; the default until finished once, flag `kr.tutorialDone` in localStorage): one guest, burger + ketchup. `ui/tutorial.ts` shows one step at a time from the game state and makes the station label glow; a burnt patty gets its own step. `tests/tutorial.test.ts` plays it through.

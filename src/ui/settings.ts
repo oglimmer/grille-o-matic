@@ -1,21 +1,15 @@
 // Settings and best scores, kept in localStorage (PLAN M6). Every storage call is wrapped:
 // blocked storage (private mode, policy) must never break the game, it only forgets.
 
-export type Quality = 'low' | 'medium' | 'high';
+import { MODES, type Mode } from '../sim/content';
+
 export interface Settings {
   /** 0..1 */
   volume: number;
-  /** Free-camera turn and zoom speed, 0.5..2. */
-  camSpeed: number;
-  quality: Quality;
+  /** Dishes per order; the choice opens once the last day was played (see modesOpen). */
+  mode: Mode;
 }
-/** Pixel density cap and share of effect particles per preset. */
-export const QUALITY: Record<Quality, { pixelRatio: number; fx: number }> = {
-  low: { pixelRatio: 1, fx: 0.35 },
-  medium: { pixelRatio: 1.5, fx: 0.7 },
-  high: { pixelRatio: 2, fx: 1 },
-};
-const DEFAULTS: Settings = { volume: 0.5, camSpeed: 1, quality: 'high' };
+const DEFAULTS: Settings = { volume: 0.5, mode: 'easy' };
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -38,8 +32,7 @@ export function loadSettings(): Settings {
   const s = read<Settings>('kr.settings', DEFAULTS);
   return {
     volume: Math.min(1, Math.max(0, Number(s.volume) || 0)),
-    camSpeed: Math.min(2, Math.max(0.5, Number(s.camSpeed) || 1)),
-    quality: s.quality in QUALITY ? s.quality : 'high',
+    mode: MODES.includes(s.mode) ? s.mode : 'easy',
   };
 }
 export const saveSettings = (s: Settings) => write('kr.settings', s);
@@ -53,6 +46,21 @@ export function recordScore(day: number, score: number): boolean {
   write('kr.best', { ...best, [day]: score });
   return true;
 }
+
+/**
+ * The mode choice opens once `lastDay` (the last day in the data) has a score.
+ * Opening the page with ?difficulty opens it for good, without playing the days first.
+ */
+export function modesOpen(lastDay: number): boolean {
+  if (new URLSearchParams(location.search).has('difficulty')) write('kr.modes', { open: true });
+  return read('kr.modes', { open: false }).open || loadBest()[lastDay] !== undefined;
+}
+
+const MODE_TEXT: Record<Mode, string> = {
+  easy: 'One dish per guest',
+  medium: 'Bigger orders on later days',
+  hard: 'Bigger orders from day 1',
+};
 
 /** Training: best time in seconds per recipe id, only for dishes served without mistakes. */
 export const loadBestTimes = () => read<Record<string, number>>('kr.trainBest', {});
@@ -70,18 +78,27 @@ export const clock = (seconds: number) => {
 };
 
 /** The settings form; `onChange` gets the new settings after every change (already saved). */
-export function settingsForm(s: Settings, onChange: (s: Settings) => void): HTMLElement {
+export function settingsForm(
+  s: Settings,
+  onChange: (s: Settings) => void,
+  showMode: boolean,
+): HTMLElement {
   const el = document.createElement('div');
   el.className = 'settings';
   el.innerHTML = `
-    <label>Volume <input type="range" name="volume" min="0" max="1" step="0.05" value="${s.volume}"></label>
-    <label>Camera speed <input type="range" name="camSpeed" min="0.5" max="2" step="0.1" value="${s.camSpeed}"></label>
-    <label>Quality <select name="quality">${(Object.keys(QUALITY) as Quality[])
-      .map((q) => `<option${q === s.quality ? ' selected' : ''}>${q}</option>`)
-      .join('')}</select></label>`;
+    <label class="volume">Sound <input type="range" name="volume" min="0" max="1" step="0.05" value="${s.volume}"></label>${
+      showMode
+        ? `<fieldset class="modes"><legend>Difficulty</legend>${MODES.map(
+            (
+              m,
+            ) => `<label><input type="radio" name="mode" value="${m}"${m === s.mode ? ' checked' : ''}>
+              <b>${m[0]!.toUpperCase() + m.slice(1)}</b><small>${MODE_TEXT[m]}</small></label>`,
+          ).join('')}</fieldset>`
+        : ''
+    }`;
   el.addEventListener('input', (e) => {
     const t = e.target as HTMLInputElement;
-    const next = { ...s, [t.name]: t.name === 'quality' ? t.value : Number(t.value) } as Settings;
+    const next = { ...s, [t.name]: t.type === 'range' ? Number(t.value) : t.value } as Settings;
     s = next;
     saveSettings(next);
     onChange(next);

@@ -8,24 +8,27 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
  * Main menu, shown when the address has no ?day: tutorial, the days played so far plus the next one
  * (each with its best score), training, and the settings. Picking a day loads ?day=N.
  */
-export function showMenu(settings: Settings, apply: (s: Settings) => void) {
+export function showMenu(settings: Settings, apply: (s: Settings) => void, showMode: boolean) {
   const best = loadBest();
   const played = Object.keys(best)
     .map(Number)
     .filter((d) => d > 0);
   const last = Math.max(1, ...played.map((d) => d + 1));
-  const day = (d: number, name: string) =>
-    `<a href="?day=${d}">${name}${best[d] !== undefined ? `<small>best ${best[d]}</small>` : ''}</a>`;
+  // The slip to play next is marked: the tutorial until it is done, then the newest day.
+  const slip = (d: number, name: string, next: boolean) =>
+    `<a class="slip${next ? ' next' : ''}" href="?day=${d}"><b>${name}</b><small>${
+      best[d] !== undefined ? `best ${best[d]}` : 'new'
+    }</small></a>`;
+  const tut = tutorialDone();
   const el = document.createElement('div');
   el.id = 'summary';
-  el.innerHTML = `<div class="card menu"><h1>Grille-O-Matic</h1>
-    <p class="days">${tutorialDone() ? '' : day(0, 'Tutorial')}${Array.from(
+  el.innerHTML = `<div class="card menu"><h1 class="logo">Grille-O-Matic</h1>
+    <div class="rail">${tut ? '' : slip(0, 'Tutorial', true)}${Array.from(
       { length: last },
-      (_, i) => day(i + 1, `Day ${i + 1}`),
-    ).join('')}${tutorialDone() ? day(0, 'Tutorial') : ''}</p>
-    <p class="days"><a href="?training">Training<small>one dish, no guests</small></a></p>
-    <h3>Settings</h3></div>`;
-  el.querySelector('.card')!.append(settingsForm(settings, apply));
+      (_, i) => slip(i + 1, `Day ${i + 1}`, tut && i + 1 === last),
+    ).join('')}</div>
+    <p class="extras">${tut ? '<a href="?day=0">Tutorial</a>' : ''}<a href="?training">Training<small>one dish, no guests</small></a></p></div>`;
+  el.querySelector('.card')!.append(settingsForm(settings, apply, showMode));
   document.body.append(el);
 }
 

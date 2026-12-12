@@ -63,3 +63,21 @@ describe('guests after serving', async () => {
     expect(g.phase).toBe('leaving');
   });
 });
+
+describe('dishes per order', async () => {
+  const { makeOrder } = await import('../src/sim/guests');
+  const { makeDb } = await import('../src/sim/items');
+  const c = loadContent();
+  const db = makeDb(c);
+  const day4 = c.difficulty.find((d) => d.day === 4)!;
+  const day = (mode?: 'easy' | 'medium' | 'hard') =>
+    ({ menu: c.menu[0]!.recipes, difficulty: day4, mode }) as never;
+  const always = () => 0;
+  it('is always 1 dish on easy, up to the max on medium and hard', () => {
+    expect(makeOrder(db, day(), always).dishes).toHaveLength(1);
+    expect(makeOrder(db, day('easy'), always).dishes).toHaveLength(1);
+    expect(makeOrder(db, day('medium'), always).dishes).toHaveLength(day4.dishes.medium.max);
+    expect(makeOrder(db, day('hard'), always).dishes).toHaveLength(day4.dishes.hard.max);
+    expect(makeOrder(db, day('hard'), () => 0.99).dishes).toHaveLength(1);
+  });
+});

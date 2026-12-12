@@ -16,10 +16,11 @@ import { createPanels } from './ui/panels';
 import { createRadial } from './ui/radial';
 import { createRecipeBook } from './ui/recipeBook';
 import { showMenu, showTrainingMenu } from './ui/menu';
-import { loadSettings, QUALITY, settingsForm, type Settings } from './ui/settings';
+import { loadSettings, modesOpen, settingsForm, type Settings } from './ui/settings';
 import { createTutorial } from './ui/tutorial';
 
 const content = loadContent();
+const lastDay = Math.max(...content.difficulty.map((d) => d.day));
 
 // Where the address points. ?day=N plays a day (0 = tutorial); no ?day: the main menu over day 1.
 // ?training[=N] is the training picker; ?day=N&train=<recipe> runs training with that dish.
@@ -63,9 +64,6 @@ let settings = loadSettings();
 const applySettings = (s: Settings) => {
   settings = s;
   audio.setVolume(s.volume);
-  cam.setSpeed(s.camSpeed);
-  fx.setDensity(QUALITY[s.quality].fx);
-  view.renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY[s.quality].pixelRatio));
 };
 applySettings(settings);
 
@@ -122,7 +120,7 @@ const togglePause = () => {
   paused = !paused;
   if (paused) {
     pauseCard.querySelector('.settings')?.remove();
-    pauseCard.querySelector('.card')!.append(settingsForm(settings, applySettings));
+    pauseCard.querySelector('.card')!.append(settingsForm(settings, applySettings, false));
     document.body.append(pauseCard);
   } else pauseCard.remove();
 };
@@ -146,8 +144,9 @@ function show(r: Route) {
   clearTimeout(hideLabels);
   document.body.classList.remove('no-station-labels');
   const play = r.kind === 'play';
+  world.mode = modesOpen(lastDay) ? settings.mode : 'easy';
   world.reset(play ? r.day : 1, Date.now() % 2 ** 31, play ? r.training : undefined);
-  if (r.kind === 'menu') showMenu(settings, applySettings);
+  if (r.kind === 'menu') showMenu(settings, applySettings, modesOpen(lastDay));
   else if (r.kind === 'pick') showTrainingMenu(content, r.day);
   else {
     if (r.day === 0) tutorial = createTutorial(stations.highlight);

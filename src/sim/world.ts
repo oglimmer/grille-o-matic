@@ -1,4 +1,4 @@
-import { SAUCE_SETS, type Content } from './content';
+import { SAUCE_SETS, type Content, type Mode } from './content';
 import { atCounter, stepGuests, type Rng } from './guests';
 import { itemLabel, makeDb, sauceAt, type Db } from './items';
 import { clampToFloor } from './pathing';
@@ -20,6 +20,8 @@ export interface DayRules {
   fixedOrder?: Order;
   /** Training mode: the recipe to cook. No guests, no shift clock. */
   training?: string;
+  /** Game mode; unset means easy (1 dish per order). */
+  mode?: Mode;
 }
 
 /** Day 0: one patient guest who wants one hotdog (ui/tutorial.ts guides the player). */
@@ -58,6 +60,8 @@ export class World {
   readonly db: Db;
   day!: DayRules;
   state!: State;
+  /** Game mode for the next reset. */
+  mode: Mode = 'easy';
   private readonly content: Content;
   private rng!: Rng;
   private acc = 0;
@@ -111,6 +115,7 @@ export class World {
             }
           : {
               day,
+              mode: this.mode,
               difficulty: forDay(content.difficulty, day),
               menu: forDay(content.menu, day).recipes,
               newToday: forDay(content.menu, day).recipes.filter(

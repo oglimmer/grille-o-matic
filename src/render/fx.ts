@@ -126,7 +126,7 @@ export function createFx(scene: THREE.Scene, db: Db) {
   const emit = (key: string, k: Kind, st: Station, spread: number, color = KIND[k].color) => {
     const local = SPOT[st.type];
     if (!local) return;
-    const owed = (debt.get(key) ?? 0) + KIND[k].rate * density * dtNow;
+    const owed = (debt.get(key) ?? 0) + KIND[k].rate * dtNow;
     let n = Math.floor(owed);
     debt.set(key, owed - n);
     while (n-- > 0) {
@@ -145,13 +145,8 @@ export function createFx(scene: THREE.Scene, db: Db) {
     }
   };
   let dtNow = 0;
-  let density = 1;
 
   return {
-    /** Share of particles to spawn (quality preset), 0..1. */
-    setDensity(d: number) {
-      density = d;
-    },
     sync(s: State, dt: number) {
       dtNow = dt;
       const r = s.robot.current;

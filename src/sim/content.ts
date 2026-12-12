@@ -86,9 +86,16 @@ export const DifficultyDay = z.object({
   maxGuests: z.number().int().min(1).max(5),
   spawnInterval: Range,
   patience: z.number().positive(),
-  dishesPerOrder: Range,
+  /** Dishes per order in each game mode. Easy is always 1 dish. Each dish above 1 rolls extraChance. */
+  dishes: z.record(
+    z.enum(['medium', 'hard']),
+    z.object({ max: z.number().int().min(1), extraChance: z.number().min(0).max(1) }),
+  ),
   drinkChance: z.number().min(0).max(1),
 });
+
+export const MODES = ['easy', 'medium', 'hard'] as const;
+export type Mode = (typeof MODES)[number];
 
 export const Robot = z.object({
   /** Slots in the robot's mini fridge. Holds items in their initial (raw) state only. */

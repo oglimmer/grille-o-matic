@@ -42,7 +42,9 @@ export function makeOrder(db: Db, day: DayRules, rng: Rng): Order {
   const recipes = day.menu.map((id) => db.recipe.get(id)).filter((r) => r !== undefined);
   const dishes = recipes.filter((r) => r.kind === 'dish');
   const drinks = recipes.filter((r) => r.kind === 'drink');
-  const n = intBetween(rng, day.difficulty.dishesPerOrder);
+  const d = day.mode && day.mode !== 'easy' ? day.difficulty.dishes[day.mode] : undefined;
+  let n = 1;
+  while (d && n < d.max && rng() < d.extraChance) n++;
   const order: Order = { dishes: [], drink: null };
   for (let i = 0; i < n && dishes.length; i++) {
     const r = pick(rng, dishes);

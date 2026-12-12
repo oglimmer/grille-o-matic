@@ -46,10 +46,6 @@ export function createCameraRig(
     swivel(dir: 1 | -1) {
       swivel = Math.max(-1, Math.min(1, swivel + dir));
     },
-    /** Free-camera turn / zoom / pan speed (settings). */
-    setSpeed(k: number) {
-      controls.rotateSpeed = controls.zoomSpeed = controls.panSpeed = k;
-    },
     get free() {
       return controls.enabled;
     },

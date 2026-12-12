@@ -12,13 +12,13 @@ beforeEach(() => {
 
 describe('settings and best scores', () => {
   it('saves settings and clamps bad stored values', () => {
-    expect(loadSettings()).toEqual({ volume: 0.5, camSpeed: 1, quality: 'high' });
-    saveSettings({ volume: 0.2, camSpeed: 1.5, quality: 'low' });
-    expect(loadSettings()).toEqual({ volume: 0.2, camSpeed: 1.5, quality: 'low' });
-    store.set('kr.settings', '{"volume":7,"camSpeed":-3,"quality":"ultra"}');
-    expect(loadSettings()).toEqual({ volume: 1, camSpeed: 0.5, quality: 'high' });
+    expect(loadSettings()).toEqual({ volume: 0.5, mode: 'easy' });
+    saveSettings({ volume: 0.2, mode: 'hard' });
+    expect(loadSettings()).toEqual({ volume: 0.2, mode: 'hard' });
+    store.set('kr.settings', '{"volume":7,"mode":"insane"}');
+    expect(loadSettings()).toEqual({ volume: 1, mode: 'easy' });
     store.set('kr.settings', 'not json');
-    expect(loadSettings().quality).toBe('high');
+    expect(loadSettings().mode).toBe('easy');
   });
 
   it('keeps only the best score per day', () => {
