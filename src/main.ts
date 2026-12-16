@@ -170,8 +170,18 @@ document.addEventListener('click', (e) => {
 addEventListener('popstate', () => show(parseRoute(location.search)));
 show(parseRoute(location.search));
 
-loading?.classList.add('done');
-setTimeout(() => loading?.remove(), 700);
+// The splash stays until a key or tap; it swallows that input so it doesn't also hit the menu behind it.
+loading?.classList.add('ready');
+const leaveSplash = (e: Event) => {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  removeEventListener('keydown', leaveSplash, true);
+  removeEventListener('pointerdown', leaveSplash, true);
+  loading?.classList.add('done');
+  setTimeout(() => loading?.remove(), 700);
+};
+addEventListener('keydown', leaveSplash, true);
+addEventListener('pointerdown', leaveSplash, true);
 
 let last = performance.now();
 view.renderer.setAnimationLoop((now) => {
