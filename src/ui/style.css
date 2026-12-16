@@ -808,3 +808,9 @@ canvas {
   margin: -6px 6px -6px -6px;
   vertical-align: middle;
 }
+/* iPad Safari shows its own exit (X) button in the top left in full screen. */
+@media (pointer: coarse) {
+  :root:fullscreen #hud {
+    left: 79px;
+  }
+}

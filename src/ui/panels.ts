@@ -36,12 +36,17 @@ export function createPanels(world: World) {
         ? '<span class="tip">Click the floor to drive · drag: turn · wheel: zoom · right drag: move camera · </span>'
         : '<span class="tip">Click a station to give the robot a command · </span>') +
         // Each button sends its key, so touch screens can do all the keyboard does.
-        `${free ? '' : '<button data-key="q" title="Turn view left">◀ <kbd>(Q)</kbd></button> <button data-key="Tab">View <kbd>(Tab)</kbd></button> <button data-key="e" title="Turn view right"><kbd>(E)</kbd> ▶</button> '}<button data-key="r">Recipes <kbd>(R)</kbd></button> <button class="menu-btn" aria-label="More buttons">☰</button> <span class="more"><button data-key="l">Names <kbd>(L)</kbd></button> <button data-key="m">Sound <kbd>(M)</kbd></button> <button data-key="f">${free ? 'Follow' : 'Free'} <kbd>(F)</kbd></button> <button data-key="p">Pause <kbd>(P)</kbd></button></span>`,
+        `${free ? '' : '<button data-key="q" title="Turn view left">◀ <kbd>(Q)</kbd></button> <button data-key="Tab">View <kbd>(Tab)</kbd></button> <button data-key="e" title="Turn view right"><kbd>(E)</kbd> ▶</button> '}<button data-key="r">Recipes <kbd>(R)</kbd></button> <button class="menu-btn" aria-label="More buttons">☰</button> <span class="more"><button data-key="l">Names <kbd>(L)</kbd></button> <button data-key="m">Sound <kbd>(M)</kbd></button> <button data-key="f">${free ? 'Follow' : 'Free'} <kbd>(F)</kbd></button> <button data-key="p">Pause <kbd>(P)</kbd></button>${document.fullscreenEnabled ? ' <button class="fs-btn">Full screen</button>' : ''}</span>`,
     );
   setHelp(false);
   // Phones: ☰ shows the .more buttons; a click on one of them hides them again.
   help.el.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
+    // Browser fullscreen API: iPad Safari has it since iPadOS 16.4; iPhone Safari does not, so the button stays hidden there.
+    if (b?.classList.contains('fs-btn'))
+      void (document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen());
     if (b)
       help.el.classList.toggle(
         'open',
